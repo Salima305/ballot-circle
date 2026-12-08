@@ -1,0 +1,61 @@
+import jwt from "jsonwebtoken";
+import Student from "../models/Student.js";
+
+const protect = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer")) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+      data: null,
+    });
+  }
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    req.user = {
+      id: decoded.sub,
+      role: decoded.role,
+    };
+    if (decoded.role === "Student") {
+      const student = await Student.findById(decoded.sub).select("status");
+      if (!student) {
+        return res.status(401).json({
+          success: false,
+          message: "Student account not found",
+          data: null,
+        });
+      }
+      if (student.status !== "active") {
+        return res.status(403).json({
+          success: false,
+          message: "Student account is not active",
+          data: null,
+        });
+      }
+    }
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired access token",
+      data: null,
+    });
+  }
+};
+
+const allowedRoles = (...roles) => {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not allowed to do this action",
+        data: null,
+      });
+    }
+    next();
+  };
+};
+
+export { protect, allowedRoles };

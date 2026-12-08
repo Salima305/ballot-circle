@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body{
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.stationery-bg {
+  background-color: #eee9dc;
+  background-image: radial-gradient(
+    #d8d1c1 0.8px,
+    transparent 0.8px
+  );
+  background-size: 14px 14px;
+}

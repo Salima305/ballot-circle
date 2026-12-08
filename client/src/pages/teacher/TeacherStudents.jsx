@@ -1,0 +1,180 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../../api/api";
+import TeacherSidebar from "../../components/teacher/TeacherSidebar";
+
+function TeacherStudents() {
+  const navigate = useNavigate();
+
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  useEffect(() => {
+    const fetchStudents = async () => {
+      try {
+        const response = await api.get("/students");
+        setStudents(response.data.data);
+      } catch (error) {
+        console.error("STUDENTS ERROR:", error.response?.data);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStudents();
+  }, []);
+  const filteredStudents = students.filter((student) => {
+    const term = search.trim().toLowerCase();
+    const matchesSearch =
+      !term ||
+      student.name?.toLowerCase().includes(term) ||
+      student.email?.toLowerCase().includes(term) ||
+      student.rollNo?.toLowerCase().includes(term);
+    const matchesStatus =
+      statusFilter === "all" || student.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+  return (
+    <div className="flex min-h-screen bg-[#f7f3e8]">
+      <TeacherSidebar />
+
+      <main className="min-w-0 flex-1 p-6">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-[#f59e0b]">
+                Student Management
+              </p>
+
+              <h1 className="mt-1 text-3xl font-bold text-[#06284d]">
+                Students
+              </h1>
+
+              <p className="mt-1 text-sm text-[#6b7280]">
+                Manage students and account invitations.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate("/teacher/students/create")}
+              className="bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706]"
+            >
+              + Add Student
+            </button>
+          </div>
+          <div className="mt-6 border border-[#d9d3c5] bg-[#fffdf8] p-4">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, email or roll no..."
+              className="w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d] lg:w-80"
+            />
+
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-[#e2ddd2] pt-4">
+              {[
+                { label: "All", value: "all" },
+                { label: "Invited", value: "invited" },
+                { label: "Active", value: "active" },
+                { label: "Suspended", value: "suspended" },
+              ].map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setStatusFilter(item.value)}
+                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
+                    statusFilter === item.value
+                      ? "border-[#06284d] bg-[#06284d] text-white"
+                      : "border-[#d3ccbd] bg-[#fffdf7] text-[#5f5a51] hover:border-[#06284d]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <section className="mt-8">
+            <div className="border border-[#d9d3c5] bg-[#fffdf8]">
+              {loading ? (
+                <div className="p-10 text-center text-sm text-[#6b7280]">
+                  Loading students...
+                </div>
+              ) : students.length === 0 ? (
+                <div className="p-10 text-center">
+                  <p className="font-semibold text-[#374151]">
+                    No students added yet.
+                  </p>
+
+                  <p className="mt-1 text-sm text-[#6b7280]">
+                    Add a student to send an account invitation.
+                  </p>
+                </div>
+              ) : filteredStudents.length === 0 ? (
+                <div className="p-10 text-center">
+                  <p className="font-semibold text-[#374151]">
+                    No students match your search.
+                  </p>
+                  <p className="mt-1 text-sm text-[#6b7280]">
+                    Try a different name or status.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full table-fixed text-left">
+                    <thead className="border-b border-[#d9d3c5] bg-[#f7f3e8]">
+                      <tr>
+                        <th className="w-[25%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#6b7280]">
+                          Name
+                        </th>
+
+                        <th className="w-[30%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#6b7280]">
+                          Email
+                        </th>
+
+                        <th className="w-[15%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#6b7280]">
+                          ACTION
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {filteredStudents.map((student) => (
+                        <tr
+                          key={student._id}
+                          className="border-b border-[#e2ddd2] last:border-b-0"
+                        >
+                          <td className="px-5 py-4 font-semibold text-[#06284d]">
+                            {student.name}
+                          </td>
+
+                          <td className="px-5 py-4 text-sm text-[#6b7280]">
+                            {student.email}
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(`/teacher/students/${student._id}`)
+                              }
+                              className="border border-[#06284d] px-4 py-2 text-sm font-bold text-[#06284d] transition hover:bg-[#06284d] hover:text-white"
+                            >
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
+export default TeacherStudents;
