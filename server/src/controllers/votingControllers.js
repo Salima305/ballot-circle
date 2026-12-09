@@ -7,6 +7,27 @@ import {
   castBallotService,
 } from "../services/votingServices.js";
 
+// MongoDB error code 11000 = "duplicate key": the unique index on
+// { voterId, electionId, categoryId } refused a second vote.
+// Turn it into a clear 409 instead of the raw database message.
+const DUPLICATE_KEY_ERROR = 11000;
+
+const sendVoteError = (res, error) => {
+  if (error.code === DUPLICATE_KEY_ERROR) {
+    return res.status(409).json({
+      success: false,
+      message: "You have already voted in this election.",
+      data: null,
+    });
+  }
+
+  return res.status(error.statusCode || 400).json({
+    success: false,
+    message: error.message,
+    data: null,
+  });
+};
+
 const castVote = async (req, res) => {
   try {
     const { candidateId, categoryId } = req.body;
@@ -23,9 +44,7 @@ const castVote = async (req, res) => {
       data: vote,
     });
   } catch (error) {
-    return res
-      .status(error.statusCode || 400)
-      .json({ success: false, message: error.message, data: null });
+    return sendVoteError(res, error);
   }
 };
 
@@ -46,11 +65,7 @@ const castBallot = async (req, res) => {
       data: votes,
     });
   } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      success: false,
-      message: error.message,
-      data: null,
-    });
+    return sendVoteError(res, error);
   }
 };
 
