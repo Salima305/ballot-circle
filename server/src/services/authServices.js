@@ -15,6 +15,14 @@ const validateName = (name) => {
 };
 const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
 
+// Only these fields are ever sent to the client. Never the passwordHash.
+const toSafeUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+});
+
 const registerTeacherService = async ({
   name,
   email,
@@ -46,7 +54,7 @@ const registerTeacherService = async ({
     passwordHash,
     role: "Teacher",
   });
-  return teacher;
+  return toSafeUser(teacher);
 };
 
 const loginTeacherService = async ({ email, password }) => {
@@ -86,7 +94,7 @@ const loginTeacherService = async ({ email, password }) => {
     tokenHash: refreshTokenHash,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
-  return { teacher, accessToken, refreshToken };
+  return { teacher: toSafeUser(teacher), accessToken, refreshToken };
 };
 
 const refreshService = async ({ refreshToken }) => {
@@ -446,7 +454,7 @@ const googleLoginService = async ({ credential, userModel }) => {
     tokenHash: refreshTokenHash,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
   });
-  return { user, accessToken, refreshToken };
+  return { user: toSafeUser(user), accessToken, refreshToken };
 };
 
 const loginStudentService = async ({ email, password, kiosk = false }) => {
@@ -498,7 +506,7 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     });
   }
-  return { student, accessToken, refreshToken };
+  return { student: toSafeUser(student), accessToken, refreshToken };
 };
 
 export {
