@@ -343,6 +343,29 @@ function StudentCandidacy() {
                         teacher&apos;s review.
                       </p>
                     </>
+                  ) : candidacy.status === "approved" ? (
+                    <>
+                      <h2 className="mt-2 text-xl font-bold text-[#06284d]">
+                        Approved by your teacher
+                      </h2>
+
+                      <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">
+                        Your candidacy is approved. You will appear on the
+                        ballot when voting opens.
+                      </p>
+                    </>
+                  ) : candidacy.status === "rejected" ? (
+                    <>
+                      <h2 className="mt-2 text-xl font-bold text-[#06284d]">
+                        Not approved
+                      </h2>
+
+                      <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">
+                        {candidacy.rejectionReason
+                          ? `Reason: ${candidacy.rejectionReason}`
+                          : "Your candidacy was not approved by the teacher."}
+                      </p>
+                    </>
                   ) : candidacy.acceptedSupporters >=
                     candidacy.requiredSupporters ? (
                     <>
@@ -384,7 +407,7 @@ function StudentCandidacy() {
                 </div>
               </div>
 
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap gap-3">
                 {candidacy.status === "collecting_supporters" &&
                   candidacy.acceptedSupporters <
                     candidacy.requiredSupporters && (
@@ -402,7 +425,7 @@ function StudentCandidacy() {
                       type="button"
                       onClick={handleSubmitForReview}
                       disabled={submittingReview}
-                      className="mt-3 rounded-lg bg-[#8b6f47] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#755b38] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-lg bg-[#8b6f47] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#755b38] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {submittingReview ? "Submitting..." : "Submit for Review"}
                     </button>
@@ -412,7 +435,7 @@ function StudentCandidacy() {
                     type="button"
                     onClick={() => setShowWithdrawModal(true)}
                     disabled={withdrawing || submittingReview}
-                    className="mt-3 rounded-lg border border-red-300 px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg border border-red-300 px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Withdraw Candidacy
                   </button>
