@@ -186,14 +186,23 @@ const castBallotService = async ({ electionId, voterId, selections }) => {
       if (new Set(categoryIds).size !== categoryIds.length) {
         throw new Error("Only one candidate can be selected per category.");
       }
+      // Only categories that have at least one approved candidate are on the
+      // ballot. This matches the kiosk, which builds its list from approved
+      // candidates, so an empty category can never block voting.
+      const categoryIdsWithCandidates = await Candidate.distinct("categoryId", {
+        electionId,
+        status: "approved",
+      }).session(session);
+
       const categories = await ElectionCategory.find({
         electionId,
         isActive: true,
+        _id: { $in: categoryIdsWithCandidates },
       }).session(session);
 
       if (categories.length !== selections.length) {
         throw new Error(
-          "You must select one candidate from every active category.",
+          "You must select one candidate for every post on the ballot.",
         );
       }
 
@@ -205,7 +214,7 @@ const castBallotService = async ({ electionId, voterId, selections }) => {
         )
       ) {
         throw new Error(
-          "You must select one candidate from every active category.",
+          "You must select one candidate for every post on the ballot.",
         );
       }
       if (
