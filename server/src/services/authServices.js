@@ -484,7 +484,7 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
   );
   let refreshToken = null;
   if (!kiosk) {
-    const refreshToken = crypto.randomBytes(64).toString("hex");
+    refreshToken = crypto.randomBytes(64).toString("hex");
 
     const refreshTokenHash = crypto
       .createHash("sha256")
