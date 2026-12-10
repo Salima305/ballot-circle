@@ -18,6 +18,21 @@ function KioskPortal() {
   const [voteError, setVoteError] = useState("");
   const [voteSuccess, setVoteSuccess] = useState("");
   const [showVoteReview, setShowVoteReview] = useState(false);
+  const [alreadyVoted, setAlreadyVoted] = useState(false);
+
+  // Clears the student's session so the next student can sign in.
+  const resetKiosk = () => {
+    setStudentSession(null);
+    setElections([]);
+    setSelectedElection(null);
+    setCandidates([]);
+    setSelectedCandidates({});
+    setShowVoteReview(false);
+    setVoteError("");
+    setElectionsError("");
+    setVoteSuccess("");
+    setAlreadyVoted(false);
+  };
 
   const fetchActiveElections = async (accessToken) => {
     setElectionsLoading(true);
@@ -64,6 +79,36 @@ function KioskPortal() {
     }
   };
 
+  // Before showing candidates, ask the server whether this student has
+  // already voted in the election, so they learn it straight away.
+  const handleSelectElection = async (election) => {
+    setSelectedElection(election);
+    setAlreadyVoted(false);
+    setVoteError("");
+    setVoteSuccess("");
+
+    try {
+      const response = await api.get(`/elections/${election._id}/votes/me`, {
+        headers: {
+          Authorization: `Bearer ${studentSession.accessToken}`,
+        },
+        skipAuthRefresh: true,
+      });
+
+      if (response.data.data?.hasVoted) {
+        setAlreadyVoted(true);
+        setCandidates([]);
+        setSelectedCandidates({});
+        setTimeout(resetKiosk, 4000);
+        return;
+      }
+    } catch {
+      // If this check fails, carry on: the server still refuses a second vote.
+    }
+
+    fetchCandidates(election._id, studentSession.accessToken);
+  };
+
   const handleConfirmVote = async () => {
     if (!studentSession || !selectedElection) {
       setVoteError("Your voting session is missing. Please sign in again.");
@@ -104,17 +149,7 @@ function KioskPortal() {
       toast.success("Your votes have been submitted successfully.");
       setShowVoteReview(false);
 
-      setTimeout(() => {
-        setStudentSession(null);
-        setElections([]);
-        setSelectedElection(null);
-        setCandidates([]);
-        setSelectedCandidates({});
-        setShowVoteReview(false);
-        setVoteError("");
-        setElectionsError("");
-        setVoteSuccess("");
-      }, 3000);
+      setTimeout(resetKiosk, 3000);
     } catch (err) {
       setVoteError(
         err.response?.data?.message ||
@@ -297,13 +332,7 @@ function KioskPortal() {
                   >
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedElection(election);
-                        fetchCandidates(
-                          election._id,
-                          studentSession.accessToken,
-                        );
-                      }}
+                      onClick={() => handleSelectElection(election)}
                       className="mt-4 w-full rounded-xl bg-[#06284d] px-4 py-3 font-semibold text-white transition hover:bg-[#0a3968] focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:ring-offset-2"
                     >
                       Select Election
@@ -326,7 +355,21 @@ function KioskPortal() {
               </div>
             </section>
           )}
-          {selectedElection && (
+          {selectedElection && alreadyVoted && (
+            <section
+              role="status"
+              className="mt-8 rounded-xl border border-green-200 bg-green-50 p-5 text-center"
+            >
+              <h2 className="text-lg font-bold text-[#06284d]">
+                You have already voted in {selectedElection.title}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-green-800">
+                Thank you! Your ballot is recorded. This session will close in a
+                few seconds.
+              </p>
+            </section>
+          )}
+          {selectedElection && !alreadyVoted && (
             <section className="mt-8">
               {showVoteReview && (
                 <div className="mb-6 rounded-xl border border-[#f3d59b] bg-[#fff7e6] p-5">
