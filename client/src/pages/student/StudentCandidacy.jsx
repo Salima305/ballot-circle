@@ -17,6 +17,26 @@ function StudentCandidacy() {
   const [submittingReview, setSubmittingReview] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [supporterInvitations, setSupporterInvitations] = useState([]);
+
+  // Every supporter invitation for this candidacy, with its status.
+  // Re-runs whenever the candidacy is reloaded (after invite, submit, withdraw).
+  useEffect(() => {
+    const fetchSupporterInvitations = async () => {
+      try {
+        const response = await api.get(
+          `/candidates/${candidacy.candidateId}/supporters`,
+        );
+        setSupporterInvitations(response.data.data?.supporters ?? []);
+      } catch {
+        setSupporterInvitations([]);
+      }
+    };
+
+    if (candidacy?.candidateId) {
+      fetchSupporterInvitations();
+    }
+  }, [candidacy]);
 
   useEffect(() => {
     const fetchMyCandidacy = async () => {
@@ -439,6 +459,53 @@ function StudentCandidacy() {
                   >
                     Withdraw Candidacy
                   </button>
+                )}
+              </div>
+
+              <div className="mt-6 border-t border-[#ebe5da] pt-5">
+                <h3 className="text-sm font-semibold text-[#06284d]">
+                  Supporter requests
+                </h3>
+
+                {supporterInvitations.length === 0 ? (
+                  <p className="mt-2 text-sm text-gray-600">
+                    You haven&apos;t invited any supporters yet.
+                  </p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-[#efe8da] rounded-xl border border-[#e6dccb]">
+                    {supporterInvitations.map((invitation) => (
+                      <li
+                        key={invitation._id}
+                        className="flex items-center justify-between gap-4 px-4 py-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-[#06284d]">
+                            {invitation.supporterStudentId?.name ||
+                              "Unknown student"}
+                          </p>
+                          {invitation.supporterStudentId?.rollNo && (
+                            <p className="text-xs text-gray-500">
+                              Roll No. {invitation.supporterStudentId.rollNo}
+                            </p>
+                          )}
+                        </div>
+
+                        <span
+                          className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                            invitation.status === "Accepted"
+                              ? "bg-green-50 text-green-800"
+                              : invitation.status === "Declined"
+                                ? "bg-red-50 text-red-700"
+                                : invitation.status === "Pending"
+                                  ? "bg-amber-50 text-amber-800"
+                                  : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          {invitation.status}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             </div>
