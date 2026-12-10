@@ -306,13 +306,7 @@ function KioskPortal() {
                 !electionsError &&
                 elections.length === 0 && (
                   <div className="mt-6 rounded-2xl border border-[#e7dcc8] bg-[#fffdf8] px-6 py-8 text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f7f3e8] text-[#06284d]">
-                      <span className="text-2xl" aria-hidden="true">
-                        📋
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-lg font-semibold text-[#06284d]">
+                    <h3 className="text-lg font-semibold text-[#06284d]">
                       No elections available
                     </h3>
 
@@ -330,13 +324,6 @@ function KioskPortal() {
                     key={election._id}
                     className="rounded-xl border border-[#e5dccb] bg-[#fffdf8] p-5 shadow-sm"
                   >
-                    <button
-                      type="button"
-                      onClick={() => handleSelectElection(election)}
-                      className="mt-4 w-full rounded-xl bg-[#06284d] px-4 py-3 font-semibold text-white transition hover:bg-[#0a3968] focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:ring-offset-2"
-                    >
-                      Select Election
-                    </button>
                     <h3 className="text-lg font-semibold text-[#06284d]">
                       {election.title}
                     </h3>
@@ -350,6 +337,13 @@ function KioskPortal() {
                     <p className="mt-3 text-sm text-gray-600">
                       Class: {election.className}
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectElection(election)}
+                      className="mt-4 w-full rounded-xl bg-[#06284d] px-4 py-3 font-semibold text-white transition hover:bg-[#0a3968] focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:ring-offset-2"
+                    >
+                      Select Election
+                    </button>
                   </article>
                 ))}
               </div>
@@ -427,9 +421,11 @@ function KioskPortal() {
                   </button>
                 </div>
               )}
-              <h2 className="text-xl font-bold text-[#06284d]">
-                Candidates for {selectedElection.title}
-              </h2>
+              {!showVoteReview && (
+                <h2 className="text-xl font-bold text-[#06284d]">
+                  Candidates for {selectedElection.title}
+                </h2>
+              )}
 
               {voteError && (
                 <p role="alert" className="mt-4 text-sm text-red-600">
@@ -445,92 +441,97 @@ function KioskPortal() {
                 </div>
               )}
 
-              {candidates.length === 0 && !voteError && (
-                <p className="mt-4 text-sm text-gray-600">
-                  No approved candidates are available for this election.
-                </p>
+              {!showVoteReview && (
+                <>
+                  {candidates.length === 0 && !voteError && (
+                    <p className="mt-4 text-sm text-gray-600">
+                      No approved candidates are available for this election.
+                    </p>
+                  )}
+
+                  <div className="mt-4 space-y-6">
+                    {[
+                      ...new Set(
+                        candidates.map((candidate) => candidate.categoryId),
+                      ),
+                    ].map((categoryId) => {
+                      const categoryCandidates = candidates.filter(
+                        (candidate) => candidate.categoryId === categoryId,
+                      );
+
+                      const categoryName = categoryCandidates[0]?.categoryName;
+
+                      return (
+                        <section
+                          key={categoryId}
+                          className="rounded-xl border border-[#e5dccb] bg-white p-4 sm:p-5"
+                        >
+                          <h3 className="text-lg font-bold text-[#06284d]">
+                            {categoryName}
+                          </h3>
+
+                          <div className="mt-4 space-y-3">
+                            {categoryCandidates.map((candidate) => (
+                              <article
+                                key={candidate.candidateId}
+                                className="rounded-lg border border-[#e5dccb] p-4"
+                              >
+                                <h4 className="font-semibold text-[#06284d]">
+                                  {candidate.name}
+                                </h4>
+
+                                {candidate.statement && (
+                                  <p className="mt-2 text-sm leading-6 text-gray-600">
+                                    {candidate.statement}
+                                  </p>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedCandidates((prev) => ({
+                                      ...prev,
+                                      [categoryId]: candidate.candidateId,
+                                    }))
+                                  }
+                                  className={`mt-3 w-full rounded-xl border px-4 py-2.5 font-semibold transition ${
+                                    selectedCandidates[categoryId] ===
+                                    candidate.candidateId
+                                      ? "border-[#06284d] bg-[#06284d] text-white"
+                                      : "border-[#06284d] text-[#06284d] hover:bg-[#06284d] hover:text-white"
+                                  }`}
+                                >
+                                  {selectedCandidates[categoryId] ===
+                                  candidate.candidateId
+                                    ? "Selected"
+                                    : "Select Candidate"}
+                                </button>
+                              </article>
+                            ))}
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVoteError("");
+                      setVoteSuccess("");
+                      setShowVoteReview(true);
+                    }}
+                    disabled={
+                      candidates.length === 0 ||
+                      new Set(
+                        candidates.map((candidate) => candidate.categoryId),
+                      ).size !== Object.keys(selectedCandidates).length
+                    }
+                    className="mt-6 w-full rounded-xl bg-[#f59e0b] px-4 py-3 font-bold text-[#06284d] transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Review My Vote
+                  </button>
+                </>
               )}
-
-              <div className="mt-4 space-y-6">
-                {[
-                  ...new Set(
-                    candidates.map((candidate) => candidate.categoryId),
-                  ),
-                ].map((categoryId) => {
-                  const categoryCandidates = candidates.filter(
-                    (candidate) => candidate.categoryId === categoryId,
-                  );
-
-                  const categoryName = categoryCandidates[0]?.categoryName;
-
-                  return (
-                    <section
-                      key={categoryId}
-                      className="rounded-xl border border-[#e5dccb] bg-white p-4 sm:p-5"
-                    >
-                      <h3 className="text-lg font-bold text-[#06284d]">
-                        {categoryName}
-                      </h3>
-
-                      <div className="mt-4 space-y-3">
-                        {categoryCandidates.map((candidate) => (
-                          <article
-                            key={candidate.candidateId}
-                            className="rounded-lg border border-[#e5dccb] p-4"
-                          >
-                            <h4 className="font-semibold text-[#06284d]">
-                              {candidate.name}
-                            </h4>
-
-                            {candidate.statement && (
-                              <p className="mt-2 text-sm leading-6 text-gray-600">
-                                {candidate.statement}
-                              </p>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSelectedCandidates((prev) => ({
-                                  ...prev,
-                                  [categoryId]: candidate.candidateId,
-                                }))
-                              }
-                              className={`mt-3 w-full rounded-xl border px-4 py-2.5 font-semibold transition ${
-                                selectedCandidates[categoryId] ===
-                                candidate.candidateId
-                                  ? "border-[#06284d] bg-[#06284d] text-white"
-                                  : "border-[#06284d] text-[#06284d] hover:bg-[#06284d] hover:text-white"
-                              }`}
-                            >
-                              {selectedCandidates[categoryId] ===
-                              candidate.candidateId
-                                ? "Selected"
-                                : "Select Candidate"}
-                            </button>
-                          </article>
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setVoteError("");
-                  setVoteSuccess("");
-                  setShowVoteReview(true);
-                }}
-                disabled={
-                  candidates.length === 0 ||
-                  new Set(candidates.map((candidate) => candidate.categoryId))
-                    .size !== Object.keys(selectedCandidates).length
-                }
-                className="mt-6 w-full rounded-xl bg-[#f59e0b] px-4 py-3 font-bold text-[#06284d] transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Review My Vote
-              </button>
             </section>
           )}
           <div className="mt-6 rounded-xl border border-[#f3d59b] bg-[#fff7e6] p-3">
