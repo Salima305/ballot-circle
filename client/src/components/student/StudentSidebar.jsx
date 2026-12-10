@@ -11,19 +11,27 @@ import {
   FiLogOut,
   FiCheckCircle,
 } from "react-icons/fi";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import LogoutConfirmModal from "../LogoutConfirmModal";
 
 function StudentSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await api.post("/auth/logout");
     } catch (error) {
       console.error("LOGOUT ERROR:", error);
     } finally {
+      setLoggingOut(false);
+      setShowLogoutModal(false);
       dispatch(logout());
       navigate("/login");
     }
@@ -113,13 +121,19 @@ function StudentSidebar() {
 
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => setShowLogoutModal(true)}
           className="mt-1 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-red-300 transition hover:bg-red-500/15 hover:text-red-200"
         >
           <FiLogOut size={18} />
           <span>Logout</span>
         </button>
       </div>
+      <LogoutConfirmModal
+        open={showLogoutModal}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleLogout}
+        loggingOut={loggingOut}
+      />
     </aside>
   );
 }

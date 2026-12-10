@@ -6,9 +6,12 @@ import {
   FiBell,
   FiUser,
   FiLogOut,
+  FiMonitor,
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import LogoutConfirmModal from "../LogoutConfirmModal";
 import { useDispatch } from "react-redux";
 import { logout } from "../../features/auth/authSlice";
 import api from "../../api/api";
@@ -19,12 +22,18 @@ function TeacherSidebar() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await api.post("/auth/logout");
     } catch (error) {
       console.error("LOGOUT ERROR:", error);
     } finally {
+      setLoggingOut(false);
+      setShowLogoutModal(false);
       dispatch(logout());
       navigate("/login");
     }
@@ -92,6 +101,17 @@ function TeacherSidebar() {
             );
           })}
         </div>
+
+        <div className="mt-6 border-t border-white/15 pt-4">
+          <button
+            type="button"
+            onClick={() => window.open("/kiosk", "_blank", "noopener")}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-[#f7f3e8] transition hover:bg-white/10 hover:text-white"
+          >
+            <FiMonitor size={18} />
+            <span>Open Voting Kiosk</span>
+          </button>
+        </div>
       </nav>
       <div className="mt-auto border-t border-white/15 px-3 py-4">
         <button
@@ -108,13 +128,19 @@ function TeacherSidebar() {
         </button>
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => setShowLogoutModal(true)}
           className="mt-1 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-red-300 transition hover:bg-red-500/15 hover:text-red-200"
         >
           <FiLogOut size={18} />
           <span>Logout</span>
         </button>
       </div>
+      <LogoutConfirmModal
+        open={showLogoutModal}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleLogout}
+        loggingOut={loggingOut}
+      />
     </aside>
   );
 }
