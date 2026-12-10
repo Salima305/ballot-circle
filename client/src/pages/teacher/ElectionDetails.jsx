@@ -264,7 +264,6 @@ function ElectionDetails() {
               </span>
             </div>
             <div className="mt-6 flex flex-wrap gap-3 border-t border-[#e5dfd2] pt-5">
-              <div className="mt-6 flex flex-wrap gap-3 border-t border-[#e5dfd2] pt-5">
                 {election.status === "voting_open" ? (
                   <button
                     type="button"
@@ -289,8 +288,17 @@ function ElectionDetails() {
                   >
                     Open Voting
                   </button>
+                ) : election.status === "closed" ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/teacher/elections/${id}/results`)
+                    }
+                    className="rounded-lg bg-[#06284d] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0b3a68]"
+                  >
+                    View Results
+                  </button>
                 ) : null}
-              </div>
             </div>
           </section>
 

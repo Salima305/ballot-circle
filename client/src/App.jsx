@@ -19,6 +19,7 @@ import StudentDetails from "./pages/teacher/StudentDetails";
 import TeacherProfile from "./pages/teacher/TeacherProfile";
 import GuestRoute from "./components/GuestRoute";
 import TeacherNominees from "./pages/teacher/TeacherNominees";
+import TeacherResults from "./pages/teacher/TeacherResults";
 import StudentElectionDetails from "./pages/student/StudentElectionDetails";
 import StudentElections from "./pages/student/StudentElections";
 import StudentCandidacy from "./pages/student/StudentCandidacy";
@@ -81,7 +82,7 @@ function App() {
       <Route
         path="/student/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentDashboard />
           </ProtectedRoute>
         }
@@ -89,7 +90,7 @@ function App() {
       <Route
         path="/student/elections"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentElections />
           </ProtectedRoute>
         }
@@ -98,7 +99,7 @@ function App() {
       <Route
         path="/student/elections/:id"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentElectionDetails />
           </ProtectedRoute>
         }
@@ -106,7 +107,7 @@ function App() {
       <Route
         path="/student/candidacy"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentCandidacy />
           </ProtectedRoute>
         }
@@ -114,7 +115,7 @@ function App() {
       <Route
         path="/student/support-requests"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentSupportRequests />
           </ProtectedRoute>
         }
@@ -122,7 +123,7 @@ function App() {
       <Route
         path="/student/announcements"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentAnnouncements />
           </ProtectedRoute>
         }
@@ -130,7 +131,7 @@ function App() {
       <Route
         path="/student/profile"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Student"]}>
             <StudentProfile />
           </ProtectedRoute>
         }
@@ -138,7 +139,7 @@ function App() {
       <Route
         path="/teacher/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <TeacherDashboard />
           </ProtectedRoute>
         }
@@ -147,7 +148,7 @@ function App() {
       <Route
         path="/teacher/elections"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <TeacherElections />
           </ProtectedRoute>
         }
@@ -156,16 +157,24 @@ function App() {
       <Route
         path="/teacher/elections/:id"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <ElectionDetails />
           </ProtectedRoute>
         }
       />
 
       <Route
+        path="/teacher/elections/:id/results"
+        element={
+          <ProtectedRoute allowedRoles={["Teacher"]}>
+            <TeacherResults />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/teacher/elections/:id/edit"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <EditElection />
           </ProtectedRoute>
         }
@@ -174,7 +183,7 @@ function App() {
       <Route
         path="/teacher/elections/create"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <CreateElection />
           </ProtectedRoute>
         }
@@ -183,7 +192,7 @@ function App() {
       <Route
         path="/teacher/students"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <TeacherStudents />
           </ProtectedRoute>
         }
@@ -192,7 +201,7 @@ function App() {
       <Route
         path="/teacher/students/create"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <CreateStudent />
           </ProtectedRoute>
         }
@@ -201,7 +210,7 @@ function App() {
       <Route
         path="/teacher/students/:id"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <StudentDetails />
           </ProtectedRoute>
         }
@@ -210,7 +219,7 @@ function App() {
       <Route
         path="/teacher/profile"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <TeacherProfile />
           </ProtectedRoute>
         }
@@ -218,7 +227,7 @@ function App() {
       <Route
         path="/teacher/nominees"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <TeacherNominees />
           </ProtectedRoute>
         }
@@ -226,7 +235,7 @@ function App() {
       <Route
         path="/teacher/announcements"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["Teacher"]}>
             <TeacherAnnouncements />
           </ProtectedRoute>
         }
