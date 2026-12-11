@@ -75,7 +75,7 @@ function CreateStudent() {
 
           <form
             onSubmit={handleSubmit}
-            className="mt-6 border border-[#d9d3c5] bg-[#fffdf8] p-6"
+            className="rounded-2xl mt-6 border border-[#d9d3c5] bg-[#fffdf8] p-6"
           >
             <div className="grid gap-6 md:grid-cols-2">
               <div>
@@ -89,7 +89,7 @@ function CreateStudent() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Enter student name"
-                  className="w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
+                  className="rounded-lg w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
                 />
               </div>
 
@@ -104,7 +104,7 @@ function CreateStudent() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Enter student email"
-                  className="w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
+                  className="rounded-lg w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
                 />
               </div>
 
@@ -119,7 +119,7 @@ function CreateStudent() {
                   value={formData.rollNo}
                   onChange={handleChange}
                   placeholder="Enter roll number"
-                  className="w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
+                  className="rounded-lg w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
                 />
               </div>
 
@@ -136,7 +136,7 @@ function CreateStudent() {
                   min="0"
                   max="100"
                   placeholder="0 - 100"
-                  className="w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
+                  className="rounded-lg w-full border border-[#d9d3c5] bg-white px-4 py-3 outline-none focus:border-[#f59e0b]"
                 />
               </div>
             </div>
@@ -145,7 +145,7 @@ function CreateStudent() {
               <button
                 type="button"
                 onClick={() => navigate("/teacher/students")}
-                className="border border-[#d9d3c5] bg-white px-5 py-3 font-semibold text-[#374151] hover:bg-[#f7f3e8]"
+                className="rounded-lg border border-[#d9d3c5] bg-white px-5 py-3 font-semibold text-[#374151] hover:bg-[#f7f3e8]"
               >
                 Cancel
               </button>
@@ -153,7 +153,7 @@ function CreateStudent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? "Sending..." : "Send Invitation"}
               </button>

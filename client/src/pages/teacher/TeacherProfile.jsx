@@ -167,7 +167,7 @@ function TeacherProfile() {
             </p>
           </div>
 
-          <div className="border border-[#d9d3c5] bg-[#fffdf8]">
+          <div className="rounded-2xl overflow-hidden border border-[#d9d3c5] bg-[#fffdf8]">
             <div className="flex flex-col gap-5 border-b border-[#d9d3c5] bg-[#f7f3e8] p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-5">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center border-2 border-[#06284d] bg-[#fffdf8] text-2xl font-bold text-[#06284d]">
@@ -191,7 +191,7 @@ function TeacherProfile() {
                   onClick={() => {
                     setIsEditing(true);
                   }}
-                  className="inline-flex items-center justify-center gap-2 border border-[#06284d] bg-[#06284d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68]"
+                  className="rounded-lg inline-flex items-center justify-center gap-2 border border-[#06284d] bg-[#06284d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68]"
                 >
                   <FiEdit2 size={16} />
                   Edit Profile
@@ -211,9 +211,9 @@ function TeacherProfile() {
               </div>
 
               <div className="grid gap-5 md:grid-cols-2">
-                <div className="border border-[#e2ddd2] bg-[#faf8f2] p-5">
+                <div className="rounded-2xl border border-[#e2ddd2] bg-[#faf8f2] p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
+                    <div className="rounded-2xl overflow-hidden flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
                       <FiUser size={18} />
                     </div>
 
@@ -228,7 +228,7 @@ function TeacherProfile() {
                           name="name"
                           value={form.name}
                           onChange={handleChange}
-                          className="mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm text-[#374151] outline-none focus:border-[#06284d]"
+                          className="rounded-lg mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm text-[#374151] outline-none focus:border-[#06284d]"
                         />
                       ) : (
                         <p className="mt-1 font-semibold text-[#374151]">
@@ -239,9 +239,9 @@ function TeacherProfile() {
                   </div>
                 </div>
 
-                <div className="border border-[#e2ddd2] bg-[#faf8f2] p-5">
+                <div className="rounded-2xl border border-[#e2ddd2] bg-[#faf8f2] p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
+                    <div className="rounded-2xl overflow-hidden flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
                       <FiMail size={18} />
                     </div>
 
@@ -261,9 +261,9 @@ function TeacherProfile() {
                   </div>
                 </div>
 
-                <div className="border border-[#e2ddd2] bg-[#faf8f2] p-5">
+                <div className="rounded-2xl border border-[#e2ddd2] bg-[#faf8f2] p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
+                    <div className="rounded-2xl overflow-hidden flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
                       <FiPhone size={18} />
                     </div>
 
@@ -278,7 +278,7 @@ function TeacherProfile() {
                           name="phone"
                           value={form.phone}
                           onChange={handleChange}
-                          className="mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm text-[#374151] outline-none focus:border-[#06284d]"
+                          className="rounded-lg mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm text-[#374151] outline-none focus:border-[#06284d]"
                         />
                       ) : (
                         <p className="mt-1 font-semibold text-[#374151]">
@@ -289,9 +289,9 @@ function TeacherProfile() {
                   </div>
                 </div>
 
-                <div className="border border-[#e2ddd2] bg-[#faf8f2] p-5">
+                <div className="rounded-2xl border border-[#e2ddd2] bg-[#faf8f2] p-5">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
+                    <div className="rounded-2xl overflow-hidden flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
                       <FiMapPin size={18} />
                     </div>
 
@@ -306,7 +306,7 @@ function TeacherProfile() {
                           value={form.address}
                           onChange={handleChange}
                           rows={3}
-                          className="mt-2 w-full resize-none border border-[#d9d3c5] bg-white px-3 py-2 text-sm text-[#374151] outline-none focus:border-[#06284d]"
+                          className="rounded-lg mt-2 w-full resize-none border border-[#d9d3c5] bg-white px-3 py-2 text-sm text-[#374151] outline-none focus:border-[#06284d]"
                         />
                       ) : (
                         <p className="mt-1 font-semibold text-[#374151]">
@@ -317,9 +317,9 @@ function TeacherProfile() {
                   </div>
                 </div>
 
-                <div className="border border-[#e2ddd2] bg-[#faf8f2] p-5 md:col-span-2">
+                <div className="rounded-2xl border border-[#e2ddd2] bg-[#faf8f2] p-5 md:col-span-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
+                    <div className="rounded-2xl overflow-hidden flex h-10 w-10 shrink-0 items-center justify-center border border-[#d9d3c5] bg-[#fffdf8] text-[#06284d]">
                       <FiShield size={18} />
                     </div>
 
@@ -342,7 +342,7 @@ function TeacherProfile() {
                     type="button"
                     onClick={handleCancel}
                     disabled={saving}
-                    className="inline-flex items-center gap-2 border border-[#d9d3c5] bg-[#fffdf8] px-4 py-2.5 text-sm font-semibold text-[#374151] transition hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg inline-flex items-center gap-2 border border-[#d9d3c5] bg-[#fffdf8] px-4 py-2.5 text-sm font-semibold text-[#374151] transition hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <FiX size={16} />
                     Cancel
@@ -352,7 +352,7 @@ function TeacherProfile() {
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="inline-flex items-center gap-2 bg-[#06284d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg inline-flex items-center gap-2 bg-[#06284d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <FiSave size={16} />
                     {saving ? "Saving..." : "Save Changes"}

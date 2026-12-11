@@ -73,12 +73,12 @@ function TeacherElections() {
           <button
             type="button"
             onClick={() => navigate("/teacher/elections/create")}
-            className="bg-[#f59e0b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#d97706]"
+            className="rounded-lg bg-[#f59e0b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#d97706]"
           >
             + Create Election
           </button>
         </div>
-        <section className="mt-6 border border-[#d8d0c0] bg-[#fffdf7] p-4 shadow-sm">
+        <section className="rounded-2xl mt-6 border border-[#d8d0c0] bg-[#fffdf7] p-4 shadow-sm">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 className="text-lg font-bold text-[#06284d]">
@@ -96,7 +96,7 @@ function TeacherElections() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search elections..."
-                className="w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                className="rounded-lg w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
               />
             </div>
           </div>
@@ -130,7 +130,7 @@ function TeacherElections() {
         </section>
         <section className="mt-5">
           {elections.length === 0 ? (
-            <div className="border border-dashed border-[#cfc7b6] bg-[#fffdf7] p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-[#cfc7b6] bg-[#fffdf7] p-10 text-center">
               <h3 className="font-semibold text-[#06284d]">
                 No elections found
               </h3>

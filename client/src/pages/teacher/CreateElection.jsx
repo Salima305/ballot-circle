@@ -150,7 +150,7 @@ function CreateElection() {
 
           <form
             onSubmit={handleSubmit}
-            className="border border-[#d9d3c5] bg-[#fffdf8] p-6 shadow-sm"
+            className="rounded-2xl border border-[#d9d3c5] bg-[#fffdf8] p-6 shadow-sm"
           >
             <section>
               <h2 className="text-xl font-bold text-[#06284d]">
@@ -169,7 +169,7 @@ function CreateElection() {
                     value={formData.title}
                     onChange={handleChange}
                     placeholder="Enter election title"
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
 
@@ -184,7 +184,7 @@ function CreateElection() {
                     onChange={handleChange}
                     placeholder="Enter election description"
                     rows="4"
-                    className="w-full resize-none border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full resize-none border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
 
@@ -200,7 +200,7 @@ function CreateElection() {
                       value={formData.className}
                       onChange={handleChange}
                       placeholder="Enter class name"
-                      className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                      className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                     />
                   </div>
 
@@ -215,7 +215,7 @@ function CreateElection() {
                       value={formData.academicYear}
                       onChange={handleChange}
                       placeholder="e.g. 2026-2027"
-                      className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                      className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                     />
                   </div>
                 </div>
@@ -238,7 +238,7 @@ function CreateElection() {
                     name="candidateApplicationStart"
                     value={formData.candidateApplicationStart}
                     onChange={handleChange}
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
 
@@ -252,7 +252,7 @@ function CreateElection() {
                     name="candidateApplicationEnd"
                     value={formData.candidateApplicationEnd}
                     onChange={handleChange}
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
               </div>
@@ -274,7 +274,7 @@ function CreateElection() {
                     name="votingStart"
                     value={formData.votingStart}
                     onChange={handleChange}
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
 
@@ -288,7 +288,7 @@ function CreateElection() {
                     name="votingEnd"
                     value={formData.votingEnd}
                     onChange={handleChange}
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
               </div>
@@ -311,7 +311,7 @@ function CreateElection() {
                     name="requiredSupporterCount"
                     value={formData.requiredSupporterCount}
                     onChange={handleChange}
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
 
@@ -327,7 +327,7 @@ function CreateElection() {
                     name="minAttendancePercentage"
                     value={formData.minAttendancePercentage}
                     onChange={handleChange}
-                    className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                    className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                   />
                 </div>
               </div>
@@ -347,7 +347,7 @@ function CreateElection() {
                   value={categoryName}
                   onChange={(e) => setCategoryName(e.target.value)}
                   placeholder="Enter post name (e.g. President)"
-                  className="w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                  className="rounded-lg w-full border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                 />
 
                 <textarea
@@ -355,7 +355,7 @@ function CreateElection() {
                   onChange={(e) => setCategoryDescription(e.target.value)}
                   placeholder="Enter post description"
                   rows={2}
-                  className="w-full resize-none border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
+                  className="rounded-lg w-full resize-none border border-[#cfc7b8] bg-white px-4 py-3 outline-none focus:border-[#06284d]"
                 />
               </div>
               <button
@@ -392,7 +392,7 @@ function CreateElection() {
                   setCategoryName("");
                   setCategoryDescription("");
                 }}
-                className="bg-[#06284d] px-5 py-3 font-semibold text-white hover:bg-[#0b3a68]"
+                className="rounded-lg bg-[#06284d] px-5 py-3 font-semibold text-white hover:bg-[#0b3a68]"
               >
                 + Add Post
               </button>
@@ -402,7 +402,7 @@ function CreateElection() {
                   {formData.categories.map((category, index) => (
                     <div
                       key={`${category.name}-${index}`}
-                      className="flex items-center justify-between border border-[#d8d0c0] bg-white px-4 py-3"
+                      className="rounded-2xl flex items-center justify-between border border-[#d8d0c0] bg-white px-4 py-3"
                     >
                       <div>
                         <p className="font-medium text-[#06284d]">
@@ -438,7 +438,7 @@ function CreateElection() {
               <button
                 type="button"
                 onClick={() => navigate("/teacher/elections")}
-                className="border border-[#cfc7b8] bg-white px-5 py-3 font-semibold text-[#374151] hover:bg-[#f5f1e7]"
+                className="rounded-lg border border-[#cfc7b8] bg-white px-5 py-3 font-semibold text-[#374151] hover:bg-[#f5f1e7]"
               >
                 Cancel
               </button>
@@ -446,7 +446,7 @@ function CreateElection() {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-[#f59e0b] px-6 py-3 font-bold text-white hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#f59e0b] px-6 py-3 font-bold text-white hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? "Creating..." : "Create Election"}
               </button>

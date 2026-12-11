@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
 import { toast } from "react-toastify";
 import api from "../../api/api";
+import { STUDENT_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function StudentDetails() {
   const { id } = useParams();
@@ -132,7 +133,7 @@ function StudentDetails() {
 
         <main className="min-w-0 flex-1 p-6">
           <div className="mx-auto max-w-4xl">
-            <div className="border border-[#d9d3c5] bg-[#fffdf8] p-6 text-center text-sm text-[#6b7280]">
+            <div className="rounded-2xl border border-[#d9d3c5] bg-[#fffdf8] p-6 text-center text-sm text-[#6b7280]">
               Loading student...
             </div>
           </div>
@@ -147,7 +148,7 @@ function StudentDetails() {
 
         <main className="min-w-0 flex-1 p-6">
           <div className="mx-auto max-w-4xl">
-            <div className="border border-[#d9d3c5] bg-[#fffdf8] p-6 text-center">
+            <div className="rounded-2xl border border-[#d9d3c5] bg-[#fffdf8] p-6 text-center">
               <p className="font-semibold text-[#374151]">Student not found.</p>
 
               <button
@@ -164,13 +165,10 @@ function StudentDetails() {
     );
   }
 
-  const statusStyles = {
-    active: "bg-green-100 text-green-700",
-    invited: "bg-amber-100 text-amber-700",
-    suspended: "bg-red-100 text-red-700",
-  };
-  const statusClass =
-    statusStyles[student.status.toLowerCase()] || "bg-gray-100 text-gray-700";
+  const { label: statusLabel, badge: statusClass } = statusInfo(
+    STUDENT_STATUS,
+    student.status.toLowerCase(),
+  );
   return (
     <div className="flex min-h-screen bg-[#f7f3e8]">
       <TeacherSidebar />
@@ -191,13 +189,13 @@ function StudentDetails() {
             <button
               type="button"
               onClick={() => navigate("/teacher/students")}
-              className="border border-[#d9d3c5] bg-white px-4 py-2 text-sm font-semibold text-[#374151] hover:bg-[#f7f3e8]"
+              className="rounded-lg border border-[#d9d3c5] bg-white px-4 py-2 text-sm font-semibold text-[#374151] hover:bg-[#f7f3e8]"
             >
               Back to Students
             </button>
           </div>
 
-          <section className="mt-6 border border-[#d9d3c5] bg-[#fffdf8]">
+          <section className="rounded-2xl overflow-hidden mt-6 border border-[#d9d3c5] bg-[#fffdf8]">
             <div className="border-b border-[#d9d3c5] bg-[#f7f3e8] px-6 py-4">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-xl font-bold text-[#06284d]">
@@ -206,9 +204,9 @@ function StudentDetails() {
 
                 <div className="flex flex-wrap items-center gap-3">
                   <span
-                    className={`inline-block px-3 py-1 text-xs font-bold uppercase ${statusClass}`}
+                    className={`inline-block rounded-full px-3 py-1 text-xs font-bold uppercase ${statusClass}`}
                   >
-                    {student.status}
+                    {statusLabel}
                   </span>
 
                   {!isEditing && (
@@ -223,7 +221,7 @@ function StudentDetails() {
 
                         setIsEditing(true);
                       }}
-                      className="bg-[#06284d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b6d]"
+                      className="rounded-lg bg-[#06284d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b6d]"
                     >
                       Edit Student
                     </button>
@@ -245,7 +243,7 @@ function StudentDetails() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, name: e.target.value })
                     }
-                    className="mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 font-semibold text-[#374151] outline-none focus:border-[#06284d]"
+                    className="rounded-lg mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 font-semibold text-[#374151] outline-none focus:border-[#06284d]"
                     placeholder="Enter full name"
                   />
                 ) : (
@@ -267,7 +265,7 @@ function StudentDetails() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, email: e.target.value })
                     }
-                    className="mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 font-semibold text-[#374151] outline-none focus:border-[#06284d]"
+                    className="rounded-lg mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 font-semibold text-[#374151] outline-none focus:border-[#06284d]"
                     placeholder="Enter email address"
                   />
                 ) : (
@@ -288,7 +286,7 @@ function StudentDetails() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, rollNo: e.target.value })
                     }
-                    className="mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 font-semibold text-[#374151] outline-none focus:border-[#06284d]"
+                    className="rounded-lg mt-2 w-full border border-[#d9d3c5] bg-white px-3 py-2 font-semibold text-[#374151] outline-none focus:border-[#06284d]"
                     placeholder="Enter roll number"
                   />
                 ) : (
@@ -315,7 +313,7 @@ function StudentDetails() {
                     type="button"
                     onClick={handleResendInvitation}
                     disabled={resending}
-                    className="bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {resending ? "Sending..." : "Resend Invitation"}
                   </button>
@@ -326,7 +324,7 @@ function StudentDetails() {
                     type="button"
                     onClick={() => setStatusAction("suspend")}
                     disabled={statusUpdating}
-                    className="border border-red-600 px-5 py-3 font-bold text-red-600 transition hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg border border-red-600 px-5 py-3 font-bold text-red-600 transition hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {statusUpdating ? "Suspending..." : "Suspend Student"}
                   </button>
@@ -337,7 +335,7 @@ function StudentDetails() {
                     type="button"
                     onClick={() => setStatusAction("reactivate")}
                     disabled={statusUpdating}
-                    className="border border-green-600 px-5 py-3 font-bold text-green-600 transition hover:bg-green-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-lg border border-green-600 px-5 py-3 font-bold text-green-600 transition hover:bg-green-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {statusUpdating ? "Reactivating..." : "Reactivate Student"}
                   </button>
@@ -357,7 +355,7 @@ function StudentDetails() {
                     setIsEditing(false);
                   }}
                   disabled={saving}
-                  className="border border-[#d9d3c5] bg-white px-5 py-3 font-semibold text-[#374151] transition hover:bg-[#f7f3e8] disabled:opacity-60"
+                  className="rounded-lg border border-[#d9d3c5] bg-white px-5 py-3 font-semibold text-[#374151] transition hover:bg-[#f7f3e8] disabled:opacity-60"
                 >
                   Cancel
                 </button>
@@ -366,7 +364,7 @@ function StudentDetails() {
                   type="button"
                   onClick={handleSaveStudent}
                   disabled={saving}
-                  className="bg-[#06284d] px-5 py-3 font-bold text-white transition hover:bg-[#0a3b6d] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg bg-[#06284d] px-5 py-3 font-bold text-white transition hover:bg-[#0a3b6d] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
@@ -377,7 +375,7 @@ function StudentDetails() {
       </main>
       {statusAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#06284d]/50 px-4">
-          <div className="w-full max-w-md border border-[#d9d3c5] bg-[#fffdf8] shadow-2xl">
+          <div className="rounded-2xl overflow-hidden w-full max-w-md border border-[#d9d3c5] bg-[#fffdf8] shadow-2xl">
             <div className="border-b border-[#d9d3c5] bg-[#f7f3e8] px-6 py-4">
               <h2 className="text-xl font-bold text-[#06284d]">
                 {statusAction === "suspend"
@@ -406,7 +404,7 @@ function StudentDetails() {
                 type="button"
                 onClick={() => setStatusAction(null)}
                 disabled={statusUpdating}
-                className="border border-[#d9d3c5] bg-white px-5 py-2.5 text-sm font-semibold text-[#374151] hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg border border-[#d9d3c5] bg-white px-5 py-2.5 text-sm font-semibold text-[#374151] hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>

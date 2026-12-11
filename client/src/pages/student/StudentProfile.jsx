@@ -23,9 +23,9 @@ const ProfileCard = ({
   className = "",
 }) => (
   <div
-    className={`flex min-w-0 items-start gap-4 border border-[#e5dccb] bg-[#faf8f2] p-6 ${className}`}
+    className={`rounded-2xl flex min-w-0 items-start gap-4 border border-[#e5dccb] bg-[#faf8f2] p-6 ${className}`}
   >
-    <div className="flex h-13 w-13 shrink-0 items-center justify-center border border-[#ddd3c0] bg-[#fffdf8] p-3 text-[#06284d]">
+    <div className="rounded-2xl flex h-13 w-13 shrink-0 items-center justify-center border border-[#ddd3c0] bg-[#fffdf8] p-3 text-[#06284d]">
       <Icon size={23} />
     </div>
 
@@ -143,11 +143,11 @@ function StudentProfile() {
           </div>
 
           {loading ? (
-            <div className="border border-[#e5dccb] bg-[#fffdf8] p-6 text-center text-sm text-gray-500">
+            <div className="rounded-2xl border border-[#e5dccb] bg-[#fffdf8] p-6 text-center text-sm text-gray-500">
               Loading your profile...
             </div>
           ) : !profile ? (
-            <div className="border border-[#e5dccb] bg-[#fffdf8] p-6 text-center">
+            <div className="rounded-2xl border border-[#e5dccb] bg-[#fffdf8] p-6 text-center">
               <p className="font-semibold text-[#374151]">
                 Unable to load your profile.
               </p>
@@ -157,7 +157,7 @@ function StudentProfile() {
               </p>
             </div>
           ) : (
-            <section className="overflow-hidden border border-[#d9d3c5] bg-[#fffdf8] shadow-sm">
+            <section className="rounded-2xl overflow-hidden border border-[#d9d3c5] bg-[#fffdf8] shadow-sm">
               <div className="flex flex-col gap-6 border-b border-[#d9d3c5] bg-[#f7f3e8] p-6 sm:flex-row sm:items-center sm:justify-between md:p-6">
                 <div className="flex items-center gap-6">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center border-2 border-[#06284d] bg-[#fffdf8] text-2xl font-bold text-[#06284d]">
@@ -182,7 +182,7 @@ function StudentProfile() {
                   <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="inline-flex shrink-0 items-center justify-center gap-3 bg-[#06284d] px-6 py-4 font-semibold text-white transition hover:bg-[#0a3b6d]"
+                    className="rounded-lg inline-flex shrink-0 items-center justify-center gap-3 bg-[#06284d] px-6 py-4 font-semibold text-white transition hover:bg-[#0a3b6d]"
                   >
                     <FiEdit2 size={19} />
                     Edit Profile
@@ -252,7 +252,7 @@ function StudentProfile() {
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 border border-[#d9d3c5] bg-white px-5 py-3 font-semibold text-[#374151] transition hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-lg inline-flex items-center justify-center gap-2 border border-[#d9d3c5] bg-white px-5 py-3 font-semibold text-[#374151] transition hover:bg-[#f7f3e8] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <FiX size={18} />
                       Cancel
@@ -262,7 +262,7 @@ function StudentProfile() {
                       type="button"
                       onClick={handleSave}
                       disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 bg-[#06284d] px-5 py-3 font-semibold text-white transition hover:bg-[#0a3b6d] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-lg inline-flex items-center justify-center gap-2 bg-[#06284d] px-5 py-3 font-semibold text-white transition hover:bg-[#0a3b6d] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <FiSave size={18} />
                       {saving ? "Saving..." : "Save Changes"}

@@ -82,18 +82,18 @@ function TeacherStudents() {
             <button
               type="button"
               onClick={() => navigate("/teacher/students/create")}
-              className="bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706]"
+              className="rounded-lg bg-[#f59e0b] px-5 py-3 font-bold text-white hover:bg-[#d97706]"
             >
               + Add Student
             </button>
           </div>
-          <div className="mt-6 border border-[#d9d3c5] bg-[#fffdf8] p-4">
+          <div className="rounded-2xl mt-6 border border-[#d9d3c5] bg-[#fffdf8] p-4">
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email or roll no..."
-              className="w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d] lg:w-80"
+              className="rounded-lg w-full border border-[#d9d3c5] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d] lg:w-80"
             />
 
             <div className="mt-4 flex flex-wrap gap-2 border-t border-[#e2ddd2] pt-4">
@@ -122,7 +122,7 @@ function TeacherStudents() {
             </div>
           </div>
           <section className="mt-6">
-            <div className="border border-[#d9d3c5] bg-[#fffdf8]">
+            <div className="rounded-2xl overflow-hidden border border-[#d9d3c5] bg-[#fffdf8]">
               {loading ? (
                 <div className="p-6 text-center text-sm text-[#6b7280]">
                   Loading students...
@@ -185,7 +185,7 @@ function TeacherStudents() {
                               onClick={() =>
                                 navigate(`/teacher/students/${student._id}`)
                               }
-                              className="border border-[#06284d] px-4 py-2 text-sm font-bold text-[#06284d] transition hover:bg-[#06284d] hover:text-white"
+                              className="rounded-lg border border-[#06284d] px-4 py-2 text-sm font-bold text-[#06284d] transition hover:bg-[#06284d] hover:text-white"
                             >
                               View
                             </button>

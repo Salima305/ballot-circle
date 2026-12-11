@@ -32,7 +32,7 @@ function ElectionCard({ election, onDeleted }) {
   };
 
   return (
-    <article className="border border-[#d8d0c0] bg-[#fffdf7] p-5 shadow-[0_2px_8px_rgba(6,40,77,0.06)]">
+    <article className="rounded-2xl border border-[#d8d0c0] bg-[#fffdf7] p-5 shadow-[0_2px_8px_rgba(6,40,77,0.06)]">
       <div className="flex items-center justify-between gap-3 border-b border-[#e5dfd2] pb-3">
         <span
           className={`inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] ${currentStatusStyle}`}

@@ -92,10 +92,6 @@ function TeacherNominees() {
         });
 
         setSupporters(supporterMap);
-        console.log(
-          "NOMINEE STATUS:",
-          response.data.data.map((candidate) => candidate.status),
-        );
       } catch (error) {
         console.error("Failed to fetch nominees:", error);
         setNominees([]);

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../api/api";
 import StudentSidebar from "../../components/student/StudentSidebar";
+import { SUPPORTER_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function StudentSupportRequests() {
   const [invitations, setInvitations] = useState([]);
@@ -125,9 +126,15 @@ function StudentSupportRequests() {
                     </span>
                     .
                   </p>
-                  <p className="mt-3 text-sm text-gray-500">
-                    Status:{" "}
-                    <span className="font-semibold">{invitation.status}</span>
+                  <p className="mt-3 flex items-center gap-2 text-sm text-gray-500">
+                    Status:
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        statusInfo(SUPPORTER_STATUS, invitation.status).badge
+                      }`}
+                    >
+                      {statusInfo(SUPPORTER_STATUS, invitation.status).label}
+                    </span>
                   </p>
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                     <button

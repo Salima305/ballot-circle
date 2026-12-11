@@ -122,7 +122,7 @@ function EditElection() {
         >
           ← Back to Election Details
         </button>
-        <section className="border border-[#d8d0c0] bg-[#fffdf7] p-6 shadow-sm">
+        <section className="rounded-2xl border border-[#d8d0c0] bg-[#fffdf7] p-6 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#e79a16]">
             Election Management
           </p>
@@ -146,7 +146,7 @@ function EditElection() {
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 placeholder="Enter election title"
               />
             </div>
@@ -160,7 +160,7 @@ function EditElection() {
                 value={formData.description}
                 onChange={handleChange}
                 rows={4}
-                className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 placeholder="Enter election description"
               />
             </div>
@@ -175,7 +175,7 @@ function EditElection() {
                   name="className"
                   value={formData.className}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                   placeholder="Enter class name"
                 />
               </div>
@@ -190,7 +190,7 @@ function EditElection() {
                   name="academicYear"
                   value={formData.academicYear}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                   placeholder="Enter academic year"
                 />
               </div>
@@ -206,7 +206,7 @@ function EditElection() {
                   name="candidateApplicationStart"
                   value={formData.candidateApplicationStart}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 />
               </div>
 
@@ -220,7 +220,7 @@ function EditElection() {
                   name="candidateApplicationEnd"
                   value={formData.candidateApplicationEnd}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 />
               </div>
 
@@ -234,7 +234,7 @@ function EditElection() {
                   name="votingStart"
                   value={formData.votingStart}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 />
               </div>
 
@@ -248,7 +248,7 @@ function EditElection() {
                   name="votingEnd"
                   value={formData.votingEnd}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 />
               </div>
             </div>
@@ -264,7 +264,7 @@ function EditElection() {
                   name="requiredSupporterCount"
                   value={formData.requiredSupporterCount}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 />
               </div>
 
@@ -280,7 +280,7 @@ function EditElection() {
                   name="minAttendancePercentage"
                   value={formData.minAttendancePercentage}
                   onChange={handleChange}
-                  className="mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
+                  className="rounded-lg mt-2 w-full border border-[#d3ccbd] bg-white px-3 py-2 text-sm outline-none focus:border-[#06284d]"
                 />
               </div>
             </div>
@@ -288,7 +288,7 @@ function EditElection() {
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-[#06284d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0a3968] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-[#06284d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0a3968] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? "Saving..." : "Save Changes"}
               </button>
