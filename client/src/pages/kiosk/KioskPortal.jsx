@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import api from "../../api/api";
 import { playSelectTick, playVoteRecordedBeep } from "../../utils/ballotSounds";
 import { toast } from "react-toastify";
@@ -22,7 +22,18 @@ function KioskPortal() {
   const [alreadyVoted, setAlreadyVoted] = useState(false);
 
   // Clears the student's session so the next student can sign in.
+  // Holds the pending auto-reset timer, so "Done" (or a new session) can
+  // cancel it. Otherwise an old timer could end the NEXT student's session.
+  const resetTimerRef = useRef(null);
+
+  const scheduleReset = (delayMs) => {
+    clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(resetKiosk, delayMs);
+  };
+
   const resetKiosk = () => {
+    clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = null;
     setStudentSession(null);
     setElections([]);
     setSelectedElection(null);
@@ -100,7 +111,7 @@ function KioskPortal() {
         setAlreadyVoted(true);
         setCandidates([]);
         setSelectedCandidates({});
-        setTimeout(resetKiosk, 4000);
+        scheduleReset(4000);
         return;
       }
     } catch {
@@ -150,7 +161,8 @@ function KioskPortal() {
       setVoteSuccess("Your vote has been recorded.");
       setShowVoteReview(false);
 
-      setTimeout(resetKiosk, 3000);
+      // Like a VVPAT slip: shown for 7 seconds, or until the student taps Done.
+      scheduleReset(7000);
     } catch (err) {
       setVoteError(
         err.response?.data?.message ||
@@ -479,8 +491,15 @@ function KioskPortal() {
                     )}
                   </ul>
                   <p className="mt-4 text-xs text-gray-500">
-                    Thank you for voting. This screen will reset shortly.
+                    Thank you for voting. This screen closes in a few seconds.
                   </p>
+                  <button
+                    type="button"
+                    onClick={resetKiosk}
+                    className="mt-4 w-full rounded-lg bg-[#06284d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68]"
+                  >
+                    Done
+                  </button>
                 </div>
               )}
 
