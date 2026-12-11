@@ -207,7 +207,7 @@ function KioskPortal() {
   };
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f7f3e8] p-4 sm:p-6">
-      <section className="w-full max-w-md rounded-2xl border border-[#e5dccb] bg-[#fffdf8] p-6 shadow-lg sm:p-8">
+      <section className="w-full max-w-md rounded-2xl border border-[#e5dccb] bg-[#fffdf8] p-6 shadow-lg sm:p-6">
         <header className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#06284d] text-2xl font-bold text-[#f59e0b]">
             B
@@ -222,7 +222,7 @@ function KioskPortal() {
           </p>
         </header>
 
-        <div className="mt-8">
+        <div className="mt-6">
           <h2 className="text-lg font-semibold text-[#06284d]">
             Student Voting Kiosk
           </h2>
@@ -300,7 +300,7 @@ function KioskPortal() {
             </form>
           )}
           {studentSession && (
-            <section className="mx-auto mt-8 w-full max-w-3xl">
+            <section className="mx-auto mt-6 w-full max-w-3xl">
               <h2 className="text-2xl font-bold text-[#06284d]">
                 Active Elections
               </h2>
@@ -318,7 +318,7 @@ function KioskPortal() {
               {!electionsLoading &&
                 !electionsError &&
                 elections.length === 0 && (
-                  <div className="mt-6 rounded-2xl border border-[#e7dcc8] bg-[#fffdf8] px-6 py-8 text-center">
+                  <div className="mt-6 rounded-2xl border border-[#e7dcc8] bg-[#fffdf8] px-6 py-6 text-center">
                     <h3 className="text-lg font-semibold text-[#06284d]">
                       No elections available
                     </h3>
@@ -365,7 +365,7 @@ function KioskPortal() {
           {selectedElection && alreadyVoted && (
             <section
               role="status"
-              className="mt-8 rounded-xl border border-green-200 bg-green-50 p-5 text-center"
+              className="mt-6 rounded-xl border border-green-200 bg-green-50 p-5 text-center"
             >
               <h2 className="text-lg font-bold text-[#06284d]">
                 You have already voted in {selectedElection.title}
@@ -377,7 +377,7 @@ function KioskPortal() {
             </section>
           )}
           {selectedElection && !alreadyVoted && (
-            <section className="mt-8">
+            <section className="mt-6">
               {showVoteReview && (
                 <div className="mb-6 rounded-xl border border-[#f3d59b] bg-[#fff7e6] p-5">
                   <h3 className="text-xl font-bold text-[#06284d]">
@@ -626,7 +626,7 @@ function KioskPortal() {
           </div>
         </div>
 
-        <footer className="mt-8 border-t border-[#e5dccb] pt-4 text-center">
+        <footer className="mt-6 border-t border-[#e5dccb] pt-4 text-center">
           <p className="text-xs text-gray-500">
             Secure Classroom Election Portal
           </p>

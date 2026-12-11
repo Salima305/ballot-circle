@@ -95,14 +95,14 @@ function TeacherStudents() {
               ))}
             </div>
           </div>
-          <section className="mt-8">
+          <section className="mt-6">
             <div className="border border-[#d9d3c5] bg-[#fffdf8]">
               {loading ? (
-                <div className="p-10 text-center text-sm text-[#6b7280]">
+                <div className="p-6 text-center text-sm text-[#6b7280]">
                   Loading students...
                 </div>
               ) : students.length === 0 ? (
-                <div className="p-10 text-center">
+                <div className="p-6 text-center">
                   <p className="font-semibold text-[#374151]">
                     No students added yet.
                   </p>
@@ -112,7 +112,7 @@ function TeacherStudents() {
                   </p>
                 </div>
               ) : filteredStudents.length === 0 ? (
-                <div className="p-10 text-center">
+                <div className="p-6 text-center">
                   <p className="font-semibold text-[#374151]">
                     No students match your search.
                   </p>

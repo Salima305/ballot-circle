@@ -132,7 +132,7 @@ function StudentDetails() {
 
         <main className="min-w-0 flex-1 p-6">
           <div className="mx-auto max-w-4xl">
-            <div className="border border-[#d9d3c5] bg-[#fffdf8] p-10 text-center text-sm text-[#6b7280]">
+            <div className="border border-[#d9d3c5] bg-[#fffdf8] p-6 text-center text-sm text-[#6b7280]">
               Loading student...
             </div>
           </div>
@@ -147,7 +147,7 @@ function StudentDetails() {
 
         <main className="min-w-0 flex-1 p-6">
           <div className="mx-auto max-w-4xl">
-            <div className="border border-[#d9d3c5] bg-[#fffdf8] p-10 text-center">
+            <div className="border border-[#d9d3c5] bg-[#fffdf8] p-6 text-center">
               <p className="font-semibold text-[#374151]">Student not found.</p>
 
               <button
@@ -197,7 +197,7 @@ function StudentDetails() {
             </button>
           </div>
 
-          <section className="mt-8 border border-[#d9d3c5] bg-[#fffdf8]">
+          <section className="mt-6 border border-[#d9d3c5] bg-[#fffdf8]">
             <div className="border-b border-[#d9d3c5] bg-[#f7f3e8] px-6 py-4">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-xl font-bold text-[#06284d]">

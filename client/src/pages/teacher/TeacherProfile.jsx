@@ -151,9 +151,9 @@ function TeacherProfile() {
     <div className="stationery-bg flex min-h-screen">
       <TeacherSidebar />
 
-      <main className="min-w-0 flex-1 p-6 md:p-8">
+      <main className="min-w-0 flex-1 p-6 md:p-6">
         <div className="mx-auto max-w-5xl">
-          <div className="mb-8">
+          <div className="mb-6">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#f59e0b]">
               Account
             </p>
@@ -199,7 +199,7 @@ function TeacherProfile() {
               )}
             </div>
 
-            <div className="p-6 md:p-8">
+            <div className="p-6 md:p-6">
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-[#06284d]">
                   Account Information
@@ -337,7 +337,7 @@ function TeacherProfile() {
               </div>
 
               {isEditing && (
-                <div className="mt-8 flex justify-end gap-3 border-t border-[#e2ddd2] pt-6">
+                <div className="mt-6 flex justify-end gap-3 border-t border-[#e2ddd2] pt-6">
                   <button
                     type="button"
                     onClick={handleCancel}

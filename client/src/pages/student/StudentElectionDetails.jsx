@@ -125,16 +125,16 @@ function StudentElectionDetails() {
     }
   }, [election, id]);
   if (loading) {
-    return <div className="p-8">Loading election...</div>;
+    return <div className="p-6">Loading election...</div>;
   }
   if (!election) {
-    return <div className="p-8">Election not found.</div>;
+    return <div className="p-6">Election not found.</div>;
   }
   return (
     <div className="flex h-screen overflow-hidden bg-[#f7f3e8]">
       <StudentSidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-6">
         <div className="mx-auto max-w-5xl">
           <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 shadow-sm">
             <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
@@ -190,7 +190,7 @@ function StudentElectionDetails() {
             </p>
           )}
           {!selectedCategory && (
-            <div className="mt-8">
+            <div className="mt-6">
               <div className="mt-4 space-y-3">
                 {categories.map((category) => (
                   <div

@@ -281,7 +281,7 @@ function StudentCandidacy() {
   });
 
   if (loading) {
-    return <div className="p-8">Loading candidacy...</div>;
+    return <div className="p-6">Loading candidacy...</div>;
   }
 
   if (!candidacy) {
@@ -289,9 +289,9 @@ function StudentCandidacy() {
       <div className="flex h-screen overflow-hidden bg-[#f7f3e8]">
         <StudentSidebar />
 
-        <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+        <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-6">
           <div className="mx-auto flex min-h-full max-w-4xl items-center justify-center">
-            <div className="w-full rounded-2xl border border-[#ddd5c7] bg-white p-8 text-center shadow-sm md:p-12">
+            <div className="w-full rounded-2xl border border-[#ddd5c7] bg-white p-6 text-center shadow-sm md:p-8">
               <h1 className="mt-3 text-2xl font-bold text-[#06284d] md:text-3xl">
                 You haven't applied as a candidate yet
               </h1>
@@ -320,9 +320,9 @@ function StudentCandidacy() {
     <div className="flex h-screen overflow-hidden bg-[#f7f3e8]">
       <StudentSidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-6">
         <div className="mx-auto max-w-5xl">
-          <div className="mt-8 space-y-6">
+          <div className="mt-4 space-y-5">
             {isWinner && (
               <div
                 role="status"
@@ -339,69 +339,51 @@ function StudentCandidacy() {
                 </p>
               </div>
             )}
+            {/* One summary card: election, post, status and statement */}
             <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
-                Election
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold text-[#06284d]">
-                {election?.title || "Election"}
-              </h2>
-
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase text-gray-500">
-                    Academic Year
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8b6f47]">
+                    Election
                   </p>
-                  <p className="mt-1 font-semibold text-gray-800">
-                    {election?.academicYear || "-"}
+                  <h2 className="mt-1 text-2xl font-bold text-[#06284d]">
+                    {election?.title || "Election"}
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-600">
+                    {election?.className || "-"} · {election?.academicYear || "-"}
                   </p>
                 </div>
 
-                <div>
-                  <p className="text-xs font-semibold uppercase text-gray-500">
-                    Class
-                  </p>
-                  <p className="mt-1 font-semibold text-gray-800">
-                    {election?.className || "-"}
-                  </p>
-                </div>
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.06em] ${
+                    getCandidacyStatus(candidacy).badge
+                  }`}
+                >
+                  {getCandidacyStatus(candidacy).label}
+                </span>
               </div>
-            </div>
 
-            <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
-                Election Post
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold text-[#06284d]">
-                {category?.name || "Post"}
-              </h2>
-
-              {category?.description && (
-                <p className="mt-2 text-gray-600">{category.description}</p>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
-                My Statement
-              </p>
-
-              <p className="mt-3 whitespace-pre-wrap text-gray-700">
-                {candidacy.statement || "No statement provided."}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 shadow-sm">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-5 grid gap-5 border-t border-[#ebe5da] pt-5 md:grid-cols-2">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
-                    Candidacy Status
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8b6f47]">
+                    Election Post
                   </p>
+                  <p className="mt-1 text-lg font-bold text-[#06284d]">
+                    {category?.name || "Post"}
+                  </p>
+                  {category?.description && (
+                    <p className="mt-1 text-sm text-gray-600">
+                      {category.description}
+                    </p>
+                  )}
+                </div>
 
-                  <p className="mt-2 text-xl font-bold text-[#06284d]">
-                    {getCandidacyStatus(candidacy).label}
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8b6f47]">
+                    My Statement
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">
+                    {candidacy.statement || "No statement provided."}
                   </p>
                 </div>
               </div>
@@ -661,15 +643,15 @@ function StudentCandidacy() {
 
             <div className="max-h-[60vh] space-y-3 overflow-y-auto p-6">
               {studentsLoading ? (
-                <p className="py-8 text-center text-gray-500">
+                <p className="py-6 text-center text-gray-500">
                   Loading students...
                 </p>
               ) : students.length === 0 ? (
-                <p className="py-8 text-center text-gray-500">
+                <p className="py-6 text-center text-gray-500">
                   No students available.
                 </p>
               ) : filteredStudents.length === 0 ? (
-                <p className="py-8 text-center text-gray-500">
+                <p className="py-6 text-center text-gray-500">
                   No students found.
                 </p>
               ) : (

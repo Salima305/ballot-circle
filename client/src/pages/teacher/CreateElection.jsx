@@ -222,7 +222,7 @@ function CreateElection() {
               </div>
             </section>
 
-            <section className="mt-8 border-t border-[#e2ddd2] pt-6">
+            <section className="mt-6 border-t border-[#e2ddd2] pt-6">
               <h2 className="text-xl font-bold text-[#06284d]">
                 Candidate Application
               </h2>
@@ -258,7 +258,7 @@ function CreateElection() {
               </div>
             </section>
 
-            <section className="mt-8 border-t border-[#e2ddd2] pt-6">
+            <section className="mt-6 border-t border-[#e2ddd2] pt-6">
               <h2 className="text-xl font-bold text-[#06284d]">
                 Voting Schedule
               </h2>
@@ -294,7 +294,7 @@ function CreateElection() {
               </div>
             </section>
 
-            <section className="mt-8 border-t border-[#e2ddd2] pt-6">
+            <section className="mt-6 border-t border-[#e2ddd2] pt-6">
               <h2 className="text-xl font-bold text-[#06284d]">
                 Election Rules
               </h2>
@@ -332,7 +332,7 @@ function CreateElection() {
                 </div>
               </div>
             </section>
-            <section className="mt-8 border-t border-[#e2ddd2] pt-6">
+            <section className="mt-6 border-t border-[#e2ddd2] pt-6">
               <h2 className="text-xl font-bold text-[#06284d]">
                 Election Posts
               </h2>
@@ -434,7 +434,7 @@ function CreateElection() {
                 </div>
               )}
             </section>
-            <div className="mt-8 flex justify-end gap-3 border-t border-[#e2ddd2] pt-6">
+            <div className="mt-6 flex justify-end gap-3 border-t border-[#e2ddd2] pt-6">
               <button
                 type="button"
                 onClick={() => navigate("/teacher/elections")}

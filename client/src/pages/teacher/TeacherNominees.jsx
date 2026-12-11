@@ -156,8 +156,8 @@ function TeacherNominees() {
     <div className="flex min-h-screen bg-[#f7f3e8]">
       <TeacherSidebar />
 
-      <main className="flex-1 p-8">
-        <div className="mb-8">
+      <main className="flex-1 p-6">
+        <div className="mb-6">
           <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
             Election Management
           </p>
@@ -223,7 +223,7 @@ function TeacherNominees() {
         {loading && <p className="mt-6 text-gray-500">Loading nominees...</p>}
 
         {!loading && selectedElection && reviewReadyNominees.length === 0 && (
-          <div className="mt-6 rounded-xl border border-[#e5dccb] bg-white p-8 text-center">
+          <div className="mt-6 rounded-xl border border-[#e5dccb] bg-white p-6 text-center">
             <h2 className="text-lg font-semibold text-[#06284d]">
               No candidates are ready for review yet.
             </h2>
@@ -348,7 +348,7 @@ function TeacherNominees() {
               selectedElection &&
               reviewReadyNominees.length > 0 &&
               filteredNominees.length === 0 && (
-                <div className="mt-6 rounded-xl border border-[#e5dccb] bg-white p-8 text-center">
+                <div className="mt-6 rounded-xl border border-[#e5dccb] bg-white p-6 text-center">
                   <h2 className="text-lg font-semibold text-[#06284d]">
                     No nominees match your search.
                   </h2>

@@ -165,14 +165,14 @@ function TeacherAnnouncements() {
     <div className="flex min-h-screen bg-[#f7f3e8]">
       <TeacherSidebar />
 
-      <main className="min-w-0 flex-1 p-6 md:p-8">
+      <main className="min-w-0 flex-1 p-6 md:p-6">
         <h1 className="text-2xl font-bold text-[#06284d]">Announcements</h1>
 
-        <p className="mt-2 mb-8 text-gray-600">
+        <p className="mt-2 mb-6 text-gray-600">
           Create and manage election announcements.
         </p>
 
-        <section className="mb-8 rounded-2xl border border-[#e5dccb] bg-white p-6 shadow-sm">
+        <section className="mb-6 rounded-2xl border border-[#e5dccb] bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-lg font-semibold text-[#06284d]">
             {editingAnnouncementId
               ? "Edit Announcement"

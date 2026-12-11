@@ -128,9 +128,9 @@ function StudentProfile() {
     <div className="flex min-h-screen bg-[#f7f3e8]">
       <StudentSidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-6">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10">
+          <div className="mb-6">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#f59e0b]">
               Account
             </p>
@@ -143,11 +143,11 @@ function StudentProfile() {
           </div>
 
           {loading ? (
-            <div className="border border-[#e5dccb] bg-[#fffdf8] p-10 text-center text-sm text-gray-500">
+            <div className="border border-[#e5dccb] bg-[#fffdf8] p-6 text-center text-sm text-gray-500">
               Loading your profile...
             </div>
           ) : !profile ? (
-            <div className="border border-[#e5dccb] bg-[#fffdf8] p-10 text-center">
+            <div className="border border-[#e5dccb] bg-[#fffdf8] p-6 text-center">
               <p className="font-semibold text-[#374151]">
                 Unable to load your profile.
               </p>
@@ -158,7 +158,7 @@ function StudentProfile() {
             </div>
           ) : (
             <section className="overflow-hidden border border-[#d9d3c5] bg-[#fffdf8] shadow-sm">
-              <div className="flex flex-col gap-6 border-b border-[#d9d3c5] bg-[#f7f3e8] p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+              <div className="flex flex-col gap-6 border-b border-[#d9d3c5] bg-[#f7f3e8] p-6 sm:flex-row sm:items-center sm:justify-between md:p-6">
                 <div className="flex items-center gap-6">
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center border-2 border-[#06284d] bg-[#fffdf8] text-2xl font-bold text-[#06284d]">
                     {initials}
@@ -190,8 +190,8 @@ function StudentProfile() {
                 )}
               </div>
 
-              <div className="p-6 md:p-10">
-                <div className="mb-8">
+              <div className="p-6 md:p-8">
+                <div className="mb-6">
                   <h2 className="text-2xl font-bold text-[#06284d]">
                     Account Information
                   </h2>
@@ -247,7 +247,7 @@ function StudentProfile() {
                 </div>
 
                 {isEditing && (
-                  <div className="mt-8 flex flex-col gap-3 border-t border-[#e5dccb] pt-6 sm:flex-row sm:justify-end">
+                  <div className="mt-6 flex flex-col gap-3 border-t border-[#e5dccb] pt-6 sm:flex-row sm:justify-end">
                     <button
                       type="button"
                       onClick={handleCancel}

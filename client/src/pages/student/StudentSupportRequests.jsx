@@ -62,7 +62,7 @@ function StudentSupportRequests() {
   };
 
   if (loading) {
-    return <div className="p-8">Loading support requests...</div>;
+    return <div className="p-6">Loading support requests...</div>;
   }
   const pendingInvitations = invitations.filter(
     (invitation) => invitation.status === "Pending",
@@ -71,9 +71,9 @@ function StudentSupportRequests() {
     <div className="flex h-screen overflow-hidden bg-[#f7f3e8]">
       <StudentSidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-6">
         <div className="mx-auto max-w-5xl">
-          <div className="mt-8">
+          <div className="mt-6">
             <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
               Support Requests
             </p>
@@ -90,7 +90,7 @@ function StudentSupportRequests() {
 
           <div className="mt-6 space-y-4">
             {pendingInvitations.length === 0 ? (
-              <div className="rounded-2xl border border-[#ddd5c7] bg-white p-8 text-center shadow-sm">
+              <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 text-center shadow-sm">
                 <p className="font-semibold text-[#06284d]">
                   No pending support requests
                 </p>

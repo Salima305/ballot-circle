@@ -75,7 +75,7 @@ function CreateStudent() {
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 border border-[#d9d3c5] bg-[#fffdf8] p-6"
+            className="mt-6 border border-[#d9d3c5] bg-[#fffdf8] p-6"
           >
             <div className="grid gap-6 md:grid-cols-2">
               <div>
@@ -141,7 +141,7 @@ function CreateStudent() {
               </div>
             </div>
 
-            <div className="mt-8 flex justify-end gap-3">
+            <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => navigate("/teacher/students")}
