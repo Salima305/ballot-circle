@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../../api/api";
+import { playSelectTick, playVoteRecordedBeep } from "../../utils/ballotSounds";
 import { toast } from "react-toastify";
 
 function KioskPortal() {
@@ -145,8 +146,8 @@ function KioskPortal() {
         },
       );
 
-      setVoteSuccess("Your votes have been submitted successfully.");
-      toast.success("Your votes have been submitted successfully.");
+      playVoteRecordedBeep();
+      setVoteSuccess("Your vote has been recorded.");
       setShowVoteReview(false);
 
       setTimeout(resetKiosk, 3000);
@@ -421,10 +422,19 @@ function KioskPortal() {
                   </button>
                 </div>
               )}
-              {!showVoteReview && (
-                <h2 className="text-xl font-bold text-[#06284d]">
-                  Candidates for {selectedElection.title}
-                </h2>
+              {!showVoteReview && !voteSuccess && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d2f]">
+                    Ballot
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold text-[#06284d]">
+                    {selectedElection.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Press the blue button next to the candidate you choose for
+                    each post.
+                  </p>
+                </div>
               )}
 
               {voteError && (
@@ -435,13 +445,46 @@ function KioskPortal() {
               {voteSuccess && (
                 <div
                   role="status"
-                  className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800"
+                  className="mx-auto mt-2 max-w-sm rounded-md border-2 border-dashed border-[#c9b98f] bg-white px-6 py-5 text-center shadow-sm"
                 >
-                  {voteSuccess}
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6d2f]">
+                    Ballot slip
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-[#06284d]">
+                    {voteSuccess}
+                  </p>
+                  <ul className="mt-4 space-y-2 border-t border-dashed border-[#d8cdb6] pt-4 text-left text-sm">
+                    {Object.entries(selectedCandidates).map(
+                      ([categoryId, candidateId]) => {
+                        const candidate = candidates.find(
+                          (item) =>
+                            item.candidateId === candidateId &&
+                            String(item.categoryId) === String(categoryId),
+                        );
+                        if (!candidate) return null;
+                        return (
+                          <li
+                            key={categoryId}
+                            className="flex justify-between gap-4"
+                          >
+                            <span className="text-gray-600">
+                              {candidate.categoryName}
+                            </span>
+                            <span className="font-semibold text-[#06284d]">
+                              {candidate.name}
+                            </span>
+                          </li>
+                        );
+                      },
+                    )}
+                  </ul>
+                  <p className="mt-4 text-xs text-gray-500">
+                    Thank you for voting. This screen will reset shortly.
+                  </p>
                 </div>
               )}
 
-              {!showVoteReview && (
+              {!showVoteReview && !voteSuccess && (
                 <>
                   {candidates.length === 0 && !voteError && (
                     <p className="mt-4 text-sm text-gray-600">
@@ -464,51 +507,73 @@ function KioskPortal() {
                       return (
                         <section
                           key={categoryId}
-                          className="rounded-xl border border-[#e5dccb] bg-white p-4 sm:p-5"
+                          className="overflow-hidden rounded-xl border-2 border-[#cfc6b4] bg-[#efece4] shadow-inner"
                         >
-                          <h3 className="text-lg font-bold text-[#06284d]">
-                            {categoryName}
-                          </h3>
+                          <div className="flex items-center justify-between bg-[#06284d] px-4 py-2.5">
+                            <h3 className="text-base font-bold text-white">
+                              {categoryName}
+                            </h3>
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#f5c77a]">
+                              Choose one
+                            </span>
+                          </div>
 
-                          <div className="mt-4 space-y-3">
-                            {categoryCandidates.map((candidate) => (
-                              <article
-                                key={candidate.candidateId}
-                                className="rounded-lg border border-[#e5dccb] p-4"
-                              >
-                                <h4 className="font-semibold text-[#06284d]">
-                                  {candidate.name}
-                                </h4>
+                          <ol className="divide-y divide-[#d6cfbf]">
+                            {categoryCandidates.map((candidate, index) => {
+                              const isSelected =
+                                selectedCandidates[categoryId] ===
+                                candidate.candidateId;
 
-                                {candidate.statement && (
-                                  <p className="mt-2 text-sm leading-6 text-gray-600">
-                                    {candidate.statement}
-                                  </p>
-                                )}
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setSelectedCandidates((prev) => ({
-                                      ...prev,
-                                      [categoryId]: candidate.candidateId,
-                                    }))
-                                  }
-                                  className={`mt-3 w-full rounded-xl border px-4 py-2.5 font-semibold transition ${
-                                    selectedCandidates[categoryId] ===
-                                    candidate.candidateId
-                                      ? "border-[#06284d] bg-[#06284d] text-white"
-                                      : "border-[#06284d] text-[#06284d] hover:bg-[#06284d] hover:text-white"
+                              return (
+                                <li
+                                  key={candidate.candidateId}
+                                  className={`flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4 ${
+                                    isSelected ? "bg-[#fff7e0]" : "bg-[#f7f5ef]"
                                   }`}
                                 >
-                                  {selectedCandidates[categoryId] ===
-                                  candidate.candidateId
-                                    ? "Selected"
-                                    : "Select Candidate"}
-                                </button>
-                              </article>
-                            ))}
-                          </div>
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-[#bfb6a3] bg-white text-sm font-bold text-[#06284d]">
+                                    {index + 1}
+                                  </span>
+
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate font-semibold text-[#06284d]">
+                                      {candidate.name}
+                                    </p>
+                                    {candidate.statement && (
+                                      <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-gray-600">
+                                        {candidate.statement}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <span
+                                    aria-hidden="true"
+                                    className={`h-4 w-4 shrink-0 rounded-full border transition ${
+                                      isSelected
+                                        ? "border-red-700 bg-red-600 shadow-[0_0_10px_3px_rgba(220,38,38,0.55)]"
+                                        : "border-gray-500 bg-gray-700"
+                                    }`}
+                                  />
+
+                                  <button
+                                    type="button"
+                                    aria-pressed={isSelected}
+                                    aria-label={`Vote for ${candidate.name} as ${categoryName}`}
+                                    onClick={() => {
+                                      playSelectTick();
+                                      setSelectedCandidates((prev) => ({
+                                        ...prev,
+                                        [categoryId]: candidate.candidateId,
+                                      }));
+                                    }}
+                                    className="h-10 w-20 shrink-0 rounded-full border-b-4 border-[#14306e] bg-[#1d4ed8] text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#1e44c0] active:translate-y-0.5 active:border-b-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f59e0b]/60"
+                                  >
+                                    {isSelected ? "Chosen" : "Vote"}
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ol>
                         </section>
                       );
                     })}
