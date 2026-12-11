@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import confetti from "canvas-confetti";
 import { toast } from "react-toastify";
 import api from "../../api/api";
 import StudentSidebar from "../../components/student/StudentSidebar";
@@ -18,6 +19,67 @@ function StudentCandidacy() {
   const [withdrawing, setWithdrawing] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [supporterInvitations, setSupporterInvitations] = useState([]);
+  const [isWinner, setIsWinner] = useState(false);
+
+  // After the teacher publishes results, check whether this candidate won.
+  // The confetti plays only the first time, and never for people who have
+  // asked their device to reduce motion.
+  useEffect(() => {
+    const checkIfWinner = async () => {
+      try {
+        const response = await api.get(
+          `/elections/${candidacy.electionId}/results/published`,
+        );
+        const won = response.data.data.posts.some(
+          (post) =>
+            String(post.winnerCandidateId) === String(candidacy.candidateId),
+        );
+        setIsWinner(won);
+
+        if (!won) return;
+
+        const storageKey = `ballotcircle:celebrated:${candidacy.candidateId}`;
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        let alreadyCelebrated = false;
+        try {
+          alreadyCelebrated = localStorage.getItem(storageKey) === "yes";
+          localStorage.setItem(storageKey, "yes");
+        } catch {
+          // Storage can be unavailable (e.g. strict privacy settings).
+        }
+
+        if (!alreadyCelebrated && !reduceMotion) {
+          const colors = ["#06284d", "#f59e0b", "#f7f3e8"];
+          confetti({
+            particleCount: 120,
+            spread: 80,
+            origin: { y: 0.6 },
+            colors,
+          });
+          setTimeout(
+            () =>
+              confetti({
+                particleCount: 80,
+                spread: 110,
+                origin: { y: 0.5 },
+                colors,
+              }),
+            400,
+          );
+        }
+      } catch {
+        // Results not published yet: nothing to celebrate.
+        setIsWinner(false);
+      }
+    };
+
+    if (candidacy?.status === "approved" && candidacy?.electionId) {
+      checkIfWinner();
+    }
+  }, [candidacy]);
 
   // Every supporter invitation for this candidacy, with its status.
   // Re-runs whenever the candidacy is reloaded (after invite, submit, withdraw).
@@ -256,6 +318,22 @@ function StudentCandidacy() {
       <main className="min-w-0 flex-1 overflow-y-auto p-6 md:p-8">
         <div className="mx-auto max-w-5xl">
           <div className="mt-8 space-y-6">
+            {isWinner && (
+              <div
+                role="status"
+                className="rounded-2xl border border-[#e7c46a] bg-[#fff7df] p-6"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#8a5a00]">
+                  Results
+                </p>
+                <h2 className="mt-1 text-2xl font-bold text-[#06284d]">
+                  Congratulations, you won!
+                </h2>
+                <p className="mt-2 text-sm text-gray-700">
+                  You have been elected {category?.name || "to your post"}.
+                </p>
+              </div>
+            )}
             <div className="rounded-2xl border border-[#ddd5c7] bg-white p-6 shadow-sm">
               <p className="text-sm font-semibold uppercase tracking-wider text-[#8b6f47]">
                 Election
