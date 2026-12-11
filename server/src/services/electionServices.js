@@ -1,6 +1,7 @@
 import Election from "../models/Election.js";
 import Candidate from "../models/Candidate.js";
 import ElectionCategory from "../models/ElectionCategory.js";
+import { countEligibleVoters } from "./votingServices.js";
 
 const createElectionService = async ({
   title,
@@ -312,6 +313,8 @@ const setElectionVotingService = async (electionId, teacherId, action) => {
     election.status = "closed";
     election.closedAt = now;
     election.closedBy = teacherId;
+    // Freeze the number of eligible voters on voting day.
+    election.eligibleVoterCount = await countEligibleVoters(election);
   } else {
     throw new Error("Action must be 'open' or 'close'");
   }

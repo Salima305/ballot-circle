@@ -357,8 +357,31 @@ const getElectionResultsService = async ({ electionId }) => {
     throw error;
   }
 
-  return buildElectionResults(election);
+  const [posts, voterIds, eligibleVoters] = await Promise.all([
+    buildElectionResults(election),
+    Vote.distinct("voterId", { electionId: election._id }),
+    // Use the count saved when voting closed. Older elections closed before
+    // this was saved fall back to today's count.
+    election.eligibleVoterCount ?? countEligibleVoters(election),
+  ]);
+
+  // Teacher view: every post with vote counts, plus turnout.
+  return {
+    posts,
+    ballotsCast: voterIds.length,
+    eligibleVoters,
+    resultsPublishedAt: election.resultsPublishedAt,
+  };
 };
+
+// Students allowed to vote in this election: active, with enough attendance.
+const countEligibleVoters = (election) =>
+  Student.countDocuments({
+    status: "active",
+    attendancePercentage: {
+      $gte: election.eligibilityPolicy?.minAttendancePercentage ?? 0,
+    },
+  });
 
 // Results can be read once voting is over: either the teacher closed it,
 // or the scheduled voting end has passed.
@@ -530,4 +553,5 @@ export {
   getElectionResultsService,
   publishResultsService,
   getPublishedResultsService,
+  countEligibleVoters,
 };

@@ -87,6 +87,12 @@ const electionSchema = new mongoose.Schema(
       default: null,
     },
 
+    // How many students could vote, counted at the moment voting closed.
+    eligibleVoterCount: {
+      type: Number,
+      default: null,
+    },
+
     // Set when the teacher publishes the results to students.
     resultsPublishedAt: {
       type: Date,
