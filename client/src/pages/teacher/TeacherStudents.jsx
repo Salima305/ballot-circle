@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
+import Pagination from "../../components/Pagination";
 
 // How many students to show per page.
 const PAGE_SIZE = 10;
@@ -56,11 +57,7 @@ function TeacherStudents() {
   }, [page, debouncedSearch, statusFilter]);
 
   const isFiltering = debouncedSearch !== "" || statusFilter !== "all";
-  const firstShown = (pagination.page - 1) * pagination.limit + 1;
-  const lastShown = Math.min(
-    pagination.page * pagination.limit,
-    pagination.total,
-  );
+
   return (
     <div className="flex min-h-screen bg-[#f7f3e8]">
       <TeacherSidebar />
@@ -201,37 +198,12 @@ function TeacherStudents() {
               )}
             </div>
 
-            {!loading && pagination.total > 0 && (
-              <nav
-                aria-label="Students pages"
-                className="mt-4 flex flex-wrap items-center justify-between gap-3"
-              >
-                <p className="text-sm text-[#6b7280]">
-                  Showing {firstShown}–{lastShown} of {pagination.total} students
-                </p>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPage((current) => current - 1)}
-                    disabled={pagination.page <= 1}
-                    className="border border-[#d9d3c5] bg-[#fffdf8] px-4 py-2 text-sm font-semibold text-[#06284d] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-                  <span className="px-2 text-sm text-[#374151]">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPage((current) => current + 1)}
-                    disabled={pagination.page >= pagination.totalPages}
-                    className="border border-[#d9d3c5] bg-[#fffdf8] px-4 py-2 text-sm font-semibold text-[#06284d] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    Next
-                  </button>
-                </div>
-              </nav>
+            {!loading && (
+              <Pagination
+                pagination={pagination}
+                onPageChange={setPage}
+                itemLabel="students"
+              />
             )}
           </section>
         </div>

@@ -65,12 +65,15 @@ const createElection = async (req, res) => {
 
 const getElections = async (req, res) => {
   try {
-    const { search, status } = req.query;
+    const { search, status, page, limit } = req.query;
 
     const elections = await getElectionsService({
       search,
       status,
+      page,
+      limit,
       teacherId: req.user.role === "Teacher" ? req.user.id : undefined,
+      hideDrafts: req.user.role === "Student",
     });
     return res.status(200).json({
       success: true,

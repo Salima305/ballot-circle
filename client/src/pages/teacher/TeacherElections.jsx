@@ -3,36 +3,52 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
 import ElectionCard from "../../components/teacher/ElectionCard";
+import Pagination from "../../components/Pagination";
+
+const PAGE_SIZE = 6;
 
 function TeacherElections() {
   const [elections, setElections] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+  const [reloadKey, setReloadKey] = useState(0);
   const navigate = useNavigate();
+
+  // A new search or filter always starts again from page 1.
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter]);
+
   useEffect(() => {
     const fetchElections = async () => {
       try {
         const response = await api.get("/elections", {
           params: {
             search: search.trim(),
-            ...(statusFilter !== "all" && {
-              status: statusFilter,
-            }),
+            ...(statusFilter !== "all" && { status: statusFilter }),
+            page,
+            limit: PAGE_SIZE,
           },
         });
 
-        setElections(response.data.data);
-      } catch (error) {
-        console.error("ELECTION SEARCH ERROR:", error.response?.data);
+        setElections(response.data.data.elections);
+        setPagination(response.data.data.pagination);
+      } catch {
+        setElections([]);
       }
     };
 
-    const timer = setTimeout(() => {
-      fetchElections();
-    }, 400);
-
+    // Wait until typing stops before asking the server.
+    const timer = setTimeout(fetchElections, 400);
     return () => clearTimeout(timer);
-  }, [search, statusFilter]);
+  }, [search, statusFilter, page, reloadKey]);
 
   return (
     <div className="flex min-h-screen bg-[#f7f3e8]">
@@ -129,15 +145,17 @@ function TeacherElections() {
                 <ElectionCard
                   key={election._id}
                   election={election}
-                  onDeleted={(deletedId) =>
-                    setElections((current) =>
-                      current.filter((item) => item._id !== deletedId),
-                    )
-                  }
+                  onDeleted={() => setReloadKey((key) => key + 1)}
                 />
               ))}
             </div>
           )}
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            itemLabel="elections"
+          />
         </section>
       </main>
     </div>

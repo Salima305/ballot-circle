@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import StudentSidebar from "../../components/student/StudentSidebar";
+import Pagination from "../../components/Pagination";
+
+const PAGE_SIZE = 5;
 import { ELECTION_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function StudentElections() {
@@ -12,6 +15,18 @@ function StudentElections() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [appliedElectionId, setAppliedElectionId] = useState(null);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+
+  // A new search or filter always starts again from page 1.
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter]);
 
   // A student can hold one candidacy per election. Load their latest one so
   // the "Apply" button is hidden for the election they already applied to.
@@ -35,11 +50,14 @@ function StudentElections() {
           params: {
             search: search.trim(),
             ...(statusFilter !== "all" && { status: statusFilter }),
+            page,
+            limit: PAGE_SIZE,
           },
         });
-        setElections(response.data.data);
-      } catch (error) {
-        console.error("Failed to fetch elections:", error);
+        setElections(response.data.data.elections);
+        setPagination(response.data.data.pagination);
+      } catch {
+        setElections([]);
       } finally {
         setLoading(false);
       }
@@ -47,7 +65,7 @@ function StudentElections() {
 
     const timer = setTimeout(fetchElections, 400);
     return () => clearTimeout(timer);
-  }, [search, statusFilter]);
+  }, [search, statusFilter, page]);
 
   if (loading) {
     return (
@@ -95,7 +113,7 @@ function StudentElections() {
             <div className="mt-4 flex flex-wrap gap-2 border-t border-[#ebe5da] pt-4">
               {[
                 { label: "All", value: "all" },
-                { label: "Application Open", value: "application_open" },
+                { label: "Applications Open", value: "application_open" },
                 { label: "Under Review", value: "review" },
                 { label: "Voting Open", value: "voting_open" },
                 { label: "Closed", value: "closed" },
@@ -212,6 +230,12 @@ function StudentElections() {
               ))}
             </div>
           )}
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            itemLabel="elections"
+          />
         </div>
       </main>
     </div>

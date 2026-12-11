@@ -111,7 +111,14 @@ const createElectionService = async ({
   return election;
 };
 
-const getElectionsService = async ({ search, status, teacherId } = {}) => {
+const getElectionsService = async ({
+  search,
+  status,
+  teacherId,
+  hideDrafts = false,
+  page,
+  limit,
+} = {}) => {
   const filter = {};
   if (teacherId) {
     filter.createdBy = teacherId;
@@ -119,6 +126,17 @@ const getElectionsService = async ({ search, status, teacherId } = {}) => {
 
   if (status && status !== "all") {
     filter.status = status;
+  }
+
+  // Students never see drafts: nothing has been announced about them yet.
+  if (hideDrafts) {
+    filter.status =
+      filter.status && filter.status !== "draft"
+        ? filter.status
+        : { $ne: "draft" };
+    if (status === "draft") {
+      filter.status = "__none__";
+    }
   }
 
   if (search?.trim()) {
@@ -129,7 +147,32 @@ const getElectionsService = async ({ search, status, teacherId } = {}) => {
       { description: { $regex: safeSearch, $options: "i" } },
     ];
   }
-  return Election.find(filter).sort({ createdAt: -1 });
+  // Without a page number, return the full list (dashboards and dropdowns
+  // need every election). With one, return a single page and its details.
+  if (page === undefined) {
+    return Election.find(filter).sort({ createdAt: -1 });
+  }
+
+  const safePage = Math.max(1, parseInt(page, 10) || 1);
+  const safeLimit = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
+
+  const [elections, total] = await Promise.all([
+    Election.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((safePage - 1) * safeLimit)
+      .limit(safeLimit),
+    Election.countDocuments(filter),
+  ]);
+
+  return {
+    elections,
+    pagination: {
+      page: safePage,
+      limit: safeLimit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+    },
+  };
 };
 
 const getElectionByIdService = async (electionId, teacherId) => {
