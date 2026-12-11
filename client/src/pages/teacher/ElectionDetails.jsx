@@ -199,7 +199,7 @@ function ElectionDetails() {
   };
   if (loading) {
     return (
-      <div className="stationery-bg flex min-h-screen items-center justify-center">
+      <div className="bg-[#f7f3e8] flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#d8d0c0] border-t-[#06284d]" />
           <p className="text-sm font-medium text-[#6b7280]">

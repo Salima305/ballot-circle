@@ -135,7 +135,7 @@ function TeacherProfile() {
 
   if (loading) {
     return (
-      <div className="stationery-bg flex min-h-screen">
+      <div className="bg-[#f7f3e8] flex min-h-screen">
         <TeacherSidebar />
 
         <main className="flex min-w-0 flex-1 items-center justify-center p-6">
@@ -148,7 +148,7 @@ function TeacherProfile() {
   }
 
   return (
-    <div className="stationery-bg flex min-h-screen">
+    <div className="bg-[#f7f3e8] flex min-h-screen">
       <TeacherSidebar />
 
       <main className="min-w-0 flex-1 p-6 md:p-6">
@@ -170,7 +170,7 @@ function TeacherProfile() {
           <div className="rounded-2xl overflow-hidden border border-[#d9d3c5] bg-[#fffdf8]">
             <div className="flex flex-col gap-5 border-b border-[#d9d3c5] bg-[#f7f3e8] p-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-5">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center border-2 border-[#06284d] bg-[#fffdf8] text-2xl font-bold text-[#06284d]">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-[#06284d] bg-[#fffdf8] text-2xl font-bold text-[#06284d]">
                   {initials}
                 </div>
 
@@ -179,7 +179,7 @@ function TeacherProfile() {
 
                   <p className="mt-1 text-sm text-[#6b7280]">Teacher Account</p>
 
-                  <span className="mt-3 inline-flex items-center border border-[#d9d3c5] bg-[#fffdf8] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#06284d]">
+                  <span className="mt-3 inline-flex items-center rounded-full border border-[#d9d3c5] bg-[#fffdf8] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#06284d]">
                     {role}
                   </span>
                 </div>
