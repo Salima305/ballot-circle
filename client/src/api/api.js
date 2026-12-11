@@ -17,6 +17,22 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Only one refresh may run at a time. Refresh tokens are single-use, so two
+// parallel refreshes with the same cookie would make one of them fail.
+// Every caller that needs a refresh while one is running waits for it.
+let refreshPromise = null;
+
+export const refreshSession = () => {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post("/auth/refresh", null, { skipAuthRefresh: true })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
 api.interceptors.response.use(
   (response) => response,
 
@@ -32,7 +48,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const response = await api.post("/auth/refresh");
+        const response = await refreshSession();
         const newAccessToken = response.data.data.accessToken;
         store.dispatch(setAccessToken(newAccessToken));
 

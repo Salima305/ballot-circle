@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import api from "../api/api";
+import { refreshSession } from "../api/api";
 
 import { setCredentials } from "../features/auth/authSlice";
 function AuthInitializer({ children }) {
@@ -10,7 +10,9 @@ function AuthInitializer({ children }) {
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        const response = await api.post("/auth/refresh");
+        // Shared with api.js, so React StrictMode's double effect in
+        // development makes one refresh request, not two.
+        const response = await refreshSession();
         const { accessToken, user } = response.data.data;
 
         dispatch(
@@ -19,8 +21,8 @@ function AuthInitializer({ children }) {
             user,
           }),
         );
-      } catch (error) {
-        console.log("No active session");
+      } catch {
+        // No active session: the route guards send the user to /login.
       } finally {
         setLoading(false);
       }

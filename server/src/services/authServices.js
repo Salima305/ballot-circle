@@ -118,11 +118,24 @@ const refreshService = async ({ refreshToken }) => {
     throw new Error("The token has expired");
   }
 
-  if (storedToken.revokedAt) {
+  // Grace period: two requests (or two tabs) may send the same token at the
+  // same moment. If this token was swapped for a new one only seconds ago,
+  // accept it once more instead of logging the user out. A token revoked by
+  // logout never gets this grace.
+  const ROTATION_GRACE_MS = 10 * 1000;
+  const justRotated =
+    storedToken.rotatedAt &&
+    Date.now() - storedToken.rotatedAt.getTime() < ROTATION_GRACE_MS;
+
+  if (storedToken.revokedAt && !justRotated) {
     throw new Error("Refresh token has been revoked.");
   }
-  storedToken.revokedAt = new Date();
-  await storedToken.save();
+
+  if (!storedToken.revokedAt) {
+    storedToken.revokedAt = new Date();
+    storedToken.rotatedAt = storedToken.revokedAt;
+    await storedToken.save();
+  }
 
   const newRefreshToken = crypto.randomBytes(64).toString("hex");
 

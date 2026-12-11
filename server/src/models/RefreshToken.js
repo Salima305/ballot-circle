@@ -25,6 +25,11 @@ const refreshTokenSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Set when this token was exchanged for a new one (not on logout).
+    rotatedAt: {
+      type: Date,
+      default: null,
+    },
     revokedAt: {
       type: Date,
       default: null,
