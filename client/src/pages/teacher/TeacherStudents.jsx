@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
 
+// How many students to show per page.
+const PAGE_SIZE = 10;
+
 function TeacherStudents() {
   const navigate = useNavigate();
 
@@ -10,31 +13,54 @@ function TeacherStudents() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+
+  // Wait until the teacher stops typing for 300 ms before searching,
+  // so the server isn't asked once per keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const response = await api.get("/students");
-        setStudents(response.data.data);
-      } catch (error) {
-        console.error("STUDENTS ERROR:", error.response?.data);
+        setLoading(true);
+        const response = await api.get("/students", {
+          params: {
+            page,
+            limit: PAGE_SIZE,
+            search: debouncedSearch,
+            status: statusFilter,
+          },
+        });
+        setStudents(response.data.data.students);
+        setPagination(response.data.data.pagination);
+      } catch {
+        setStudents([]);
       } finally {
         setLoading(false);
       }
     };
     fetchStudents();
-  }, []);
-  const filteredStudents = students.filter((student) => {
-    const term = search.trim().toLowerCase();
-    const matchesSearch =
-      !term ||
-      student.name?.toLowerCase().includes(term) ||
-      student.email?.toLowerCase().includes(term) ||
-      student.rollNo?.toLowerCase().includes(term);
-    const matchesStatus =
-      statusFilter === "all" || student.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  }, [page, debouncedSearch, statusFilter]);
+
+  const isFiltering = debouncedSearch !== "" || statusFilter !== "all";
+  const firstShown = (pagination.page - 1) * pagination.limit + 1;
+  const lastShown = Math.min(
+    pagination.page * pagination.limit,
+    pagination.total,
+  );
   return (
     <div className="flex min-h-screen bg-[#f7f3e8]">
       <TeacherSidebar />
@@ -83,7 +109,10 @@ function TeacherStudents() {
                 <button
                   key={item.value}
                   type="button"
-                  onClick={() => setStatusFilter(item.value)}
+                  onClick={() => {
+                    setStatusFilter(item.value);
+                    setPage(1);
+                  }}
                   className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
                     statusFilter === item.value
                       ? "border-[#06284d] bg-[#06284d] text-white"
@@ -101,7 +130,7 @@ function TeacherStudents() {
                 <div className="p-6 text-center text-sm text-[#6b7280]">
                   Loading students...
                 </div>
-              ) : students.length === 0 ? (
+              ) : students.length === 0 && !isFiltering ? (
                 <div className="p-6 text-center">
                   <p className="font-semibold text-[#374151]">
                     No students added yet.
@@ -111,7 +140,7 @@ function TeacherStudents() {
                     Add a student to send an account invitation.
                   </p>
                 </div>
-              ) : filteredStudents.length === 0 ? (
+              ) : students.length === 0 ? (
                 <div className="p-6 text-center">
                   <p className="font-semibold text-[#374151]">
                     No students match your search.
@@ -140,7 +169,7 @@ function TeacherStudents() {
                     </thead>
 
                     <tbody>
-                      {filteredStudents.map((student) => (
+                      {students.map((student) => (
                         <tr
                           key={student._id}
                           className="border-b border-[#e2ddd2] last:border-b-0"
@@ -171,6 +200,39 @@ function TeacherStudents() {
                 </div>
               )}
             </div>
+
+            {!loading && pagination.total > 0 && (
+              <nav
+                aria-label="Students pages"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3"
+              >
+                <p className="text-sm text-[#6b7280]">
+                  Showing {firstShown}–{lastShown} of {pagination.total} students
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPage((current) => current - 1)}
+                    disabled={pagination.page <= 1}
+                    className="border border-[#d9d3c5] bg-[#fffdf8] px-4 py-2 text-sm font-semibold text-[#06284d] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <span className="px-2 text-sm text-[#374151]">
+                    Page {pagination.page} of {pagination.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPage((current) => current + 1)}
+                    disabled={pagination.page >= pagination.totalPages}
+                    className="border border-[#d9d3c5] bg-[#fffdf8] px-4 py-2 text-sm font-semibold text-[#06284d] hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </nav>
+            )}
           </section>
         </div>
       </main>

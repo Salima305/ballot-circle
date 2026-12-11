@@ -142,12 +142,50 @@ const activateStudentService = async ({ token, password, confirmPassword }) => {
   };
 };
 
-const getAllStudentsService = async () => {
-  const students = await Student.find()
-    .select("-passwordHash")
-    .populate("name email")
-    .sort({ createdAt: -1 });
-  return students;
+// Search text is used inside a regular expression, so characters like "."
+// or "(" must be escaped to be matched literally.
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// One page of students, with optional search and status filter.
+const getAllStudentsService = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+  status = "all",
+} = {}) => {
+  const safePage = Math.max(1, parseInt(page, 10) || 1);
+  const safeLimit = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
+
+  const filter = {};
+  if (["invited", "active", "suspended"].includes(status)) {
+    filter.status = status;
+  }
+
+  const term = String(search).trim();
+  if (term) {
+    const pattern = new RegExp(escapeRegex(term), "i");
+    filter.$or = [{ name: pattern }, { email: pattern }, { rollNo: pattern }];
+  }
+
+  // The page of students and the total count are fetched together.
+  const [students, total] = await Promise.all([
+    Student.find(filter)
+      .select("-passwordHash")
+      .sort({ createdAt: -1 })
+      .skip((safePage - 1) * safeLimit)
+      .limit(safeLimit),
+    Student.countDocuments(filter),
+  ]);
+
+  return {
+    students,
+    pagination: {
+      page: safePage,
+      limit: safeLimit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+    },
+  };
 };
 
 const getStudentService = async (id) => {

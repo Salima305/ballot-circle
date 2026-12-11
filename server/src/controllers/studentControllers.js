@@ -62,11 +62,12 @@ const activateStudent = async (req, res) => {
 
 const getAllStudents = async (req, res) => {
   try {
-    const students = await getAllStudentsService();
+    const { page, limit, search, status } = req.query;
+    const result = await getAllStudentsService({ page, limit, search, status });
     return res.status(200).json({
       success: true,
       message: "Students fetched successfully.",
-      data: students,
+      data: result,
     });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
