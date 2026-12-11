@@ -8,8 +8,27 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+// Every email goes through here. If Gmail/SMTP fails, the real reason
+// (e.g. "535 BadCredentials") is logged on the server only, and the caller
+// gets a friendly error that is safe to show in the UI.
+const EMAIL_SEND_FAILED = "EMAIL_SEND_FAILED";
+
+const deliver = async (mail) => {
+  try {
+    await transporter.sendMail(mail);
+  } catch (error) {
+    console.error("[email] send failed:", error.code, error.message);
+    const friendly = new Error(
+      "We couldn't send the email right now. Please try again later.",
+    );
+    friendly.code = EMAIL_SEND_FAILED;
+    friendly.statusCode = 503;
+    throw friendly;
+  }
+};
+
 const sendPasswordResetOTP = async (email, otp) => {
-  await transporter.sendMail({
+  await deliver({
     from: process.env.EMAIL_USER,
     to: email,
     subject: "BallotCircle Password Reset OTP",
@@ -18,7 +37,7 @@ const sendPasswordResetOTP = async (email, otp) => {
 };
 
 const sendStudentInvitation = async (email, activationLink, teacherName) => {
-  await transporter.sendMail({
+  await deliver({
     from: process.env.EMAIL_USER,
     to: email,
     subject: "Activate your BallotCircle student account",
@@ -31,4 +50,4 @@ const sendStudentInvitation = async (email, activationLink, teacherName) => {
   });
 };
 
-export { sendPasswordResetOTP, sendStudentInvitation };
+export { sendPasswordResetOTP, sendStudentInvitation, EMAIL_SEND_FAILED };

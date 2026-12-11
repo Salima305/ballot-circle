@@ -39,13 +39,17 @@ function CreateStudent() {
     }
     try {
       setLoading(true);
-      await api.post("/students/invite", {
+      const response = await api.post("/students/invite", {
         name: formData.name.trim(),
         email: formData.email.trim(),
         rollNo: formData.rollNo.trim(),
         attendancePercentage: attendance,
       });
-      toast.success("Student invitation sent successfully.");
+      if (response.data.data?.emailSent === false) {
+        toast.warning(response.data.message);
+      } else {
+        toast.success("Student invitation sent successfully.");
+      }
       navigate("/teacher/students");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to invite student.");

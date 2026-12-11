@@ -128,7 +128,7 @@ const forgotPassword = async (req, res) => {
     });
   } catch (error) {
     res
-      .status(400)
+      .status(error.statusCode || 400)
       .json({ success: false, message: error.message, data: null });
   }
 };

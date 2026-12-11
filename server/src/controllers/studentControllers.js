@@ -26,7 +26,9 @@ const inviteStudent = async (req, res) => {
     });
     res.status(201).json({
       success: true,
-      message: "Student invitation created successfully.",
+      message: result.emailSent
+        ? "Student invitation created successfully."
+        : "Student added, but the invitation email couldn't be sent. Use Resend Invitation on the student's page later.",
       data: result,
     });
   } catch (error) {
@@ -187,7 +189,7 @@ const resendInvitation = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(400).json({
+    res.status(error.statusCode || 400).json({
       success: false,
       message: error.message || "Failed to resend invite.",
       data: null,

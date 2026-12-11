@@ -2,7 +2,7 @@ import Student from "../models/Student.js";
 import StudentInvitation from "../models/StudentInvitation.js";
 import crypto from "crypto";
 import Teacher from "../models/Teacher.js";
-import { sendStudentInvitation } from "./emailService.js";
+import { sendStudentInvitation, EMAIL_SEND_FAILED } from "./emailService.js";
 import bcrypt from "bcrypt";
 import RefreshToken from "../models/RefreshToken.js";
 import SupporterInvitation from "../models/SupporterInvitation.js";
@@ -76,12 +76,24 @@ const inviteStudentService = async ({
   });
 
   const activationLink = `${process.env.CLIENT_URL}/activate?token=${activationToken}`;
-  await sendStudentInvitation(student.email, activationLink, teacher.name);
+
+  // The student is already saved at this point. If only the email fails,
+  // keep the student and report it, so the teacher can use
+  // "Resend Invitation" later instead of hitting "already exists".
+  let emailSent = true;
+  try {
+    await sendStudentInvitation(student.email, activationLink, teacher.name);
+  } catch (error) {
+    if (error.code !== EMAIL_SEND_FAILED) throw error;
+    emailSent = false;
+  }
+
   return {
     studentId: student._id,
     name: student.name,
     email: student.email,
     status: student.status,
+    emailSent,
   };
 };
 

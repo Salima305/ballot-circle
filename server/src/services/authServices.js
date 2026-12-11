@@ -217,8 +217,11 @@ const forgotPasswordService = async ({ email }) => {
     }
   }
 
+  // Unknown email: stop quietly. The controller sends the same
+  // "If an account exists..." reply either way, so nobody can use this
+  // form to find out which emails are registered.
   if (!user) {
-    throw new Error("User not found");
+    return;
   }
   const otp = crypto.randomInt(100000, 1000000).toString();
   const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
