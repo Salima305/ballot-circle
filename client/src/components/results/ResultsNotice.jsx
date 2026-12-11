@@ -1,4 +1,4 @@
-import { FaVoteYea } from "react-icons/fa";
+import { FaTrophy, FaVoteYea } from "react-icons/fa";
 
 const formatDate = (value) =>
   new Date(value).toLocaleDateString(undefined, {
@@ -77,22 +77,30 @@ function ResultsNotice({
 
             return (
               <li key={post.categoryId} className="py-6 first:pt-0 last:pb-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#8a6d2f]">
+                <h3 className="text-lg font-bold text-[#06284d]">
                   {post.categoryName}
-                </p>
+                </h3>
 
                 {!hasCandidates ? (
                   <p className="mt-2 text-sm italic text-gray-500">
                     No candidates stood for this post.
                   </p>
                 ) : winnerName ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <p className="font-serif text-2xl font-bold text-[#06284d]">
-                      {winnerName}
-                    </p>
-                    <span className="rounded-full bg-[#06284d] px-3 py-1 text-xs font-semibold tracking-wide text-[#f7f3e8]">
-                      Elected
-                    </span>
+                  <div className="mt-3 flex items-center gap-4 rounded-xl border border-[#e2c46f] bg-[#fff6db] px-4 py-4 sm:px-5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#c9a24a] text-white">
+                      <FaTrophy size={20} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#8a5a00]">
+                        Winner
+                      </p>
+                      <p className="truncate font-serif text-2xl font-bold text-[#06284d]">
+                        {winnerName}
+                      </p>
+                      <p className="text-sm text-gray-700">
+                        Elected as {post.categoryName}
+                      </p>
+                    </div>
                   </div>
                 ) : post.isTie ? (
                   <div className="mt-2 flex flex-wrap items-center gap-3">
