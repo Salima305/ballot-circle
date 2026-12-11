@@ -5,6 +5,8 @@ import {
   getApprovedCandidates,
   getMyVotingStatus,
   getElectionResults,
+  publishResults,
+  getPublishedResults,
   castVote,
   castBallot,
 } from "../controllers/votingControllers.js";
@@ -47,5 +49,17 @@ router.get(
   protect,
   allowedRoles("Teacher"),
   getElectionResults,
+);
+router.patch(
+  "/elections/:electionId/results/publish",
+  protect,
+  allowedRoles("Teacher"),
+  publishResults,
+);
+router.get(
+  "/elections/:electionId/results/published",
+  protect,
+  allowedRoles("Student"),
+  getPublishedResults,
 );
 export default router;

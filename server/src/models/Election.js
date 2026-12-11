@@ -86,6 +86,12 @@ const electionSchema = new mongoose.Schema(
       ref: "Teacher",
       default: null,
     },
+
+    // Set when the teacher publishes the results to students.
+    resultsPublishedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

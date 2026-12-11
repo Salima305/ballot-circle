@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import api from "../../api/api";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
 
@@ -10,6 +11,25 @@ function TeacherResults() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
+  const handlePublish = async () => {
+    try {
+      setPublishing(true);
+      const response = await api.patch(`/elections/${id}/results/publish`);
+      setElection((current) => ({
+        ...current,
+        resultsPublishedAt: response.data.data.resultsPublishedAt,
+      }));
+      setConfirmingPublish(false);
+      toast.success("Results published to students.");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Unable to publish results.");
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   useEffect(() => {
     const fetchResults = async () => {
@@ -51,6 +71,56 @@ function TeacherResults() {
           <h1 className="mt-2 text-3xl font-bold text-[#06284d]">
             {election?.title || "Results"}
           </h1>
+
+          {!loading && !error && election && (
+            <div className="mt-5 rounded-2xl border border-[#ddd5c7] bg-[#fffdf8] p-5">
+              {election.resultsPublishedAt ? (
+                <p className="text-sm font-semibold text-green-800">
+                  Published to students on{" "}
+                  {new Date(election.resultsPublishedAt).toLocaleString()}
+                </p>
+              ) : confirmingPublish ? (
+                <div>
+                  <p className="text-sm text-gray-700">
+                    Students will see each post&apos;s winner (not the vote
+                    counts), and a &quot;Results are out&quot; announcement
+                    will be posted. This can&apos;t be undone.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={handlePublish}
+                      disabled={publishing}
+                      className="rounded-lg bg-[#06284d] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68] disabled:opacity-60"
+                    >
+                      {publishing ? "Publishing..." : "Yes, publish results"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingPublish(false)}
+                      disabled={publishing}
+                      className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-gray-700">
+                    Only you can see these results until you publish them.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingPublish(true)}
+                    className="rounded-lg bg-[#f59e0b] px-5 py-2.5 text-sm font-semibold text-[#06284d] transition hover:bg-amber-400"
+                  >
+                    Publish results to students
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {loading && (
             <p className="mt-6 text-sm text-gray-600">Loading results...</p>

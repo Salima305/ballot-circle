@@ -3,6 +3,7 @@ import Election from "../models/Election.js";
 import Student from "../models/Student.js";
 import Vote from "../models/Vote.js";
 import ElectionCategory from "../models/ElectionCategory.js";
+import Announcement from "../models/Announcement.js";
 import mongoose from "mongoose";
 
 const castVoteService = async ({
@@ -350,13 +351,23 @@ const getElectionResultsService = async ({ electionId }) => {
     throw new Error("Election not found.");
   }
 
-  const now = new Date();
-
-  if (now <= election.votingEnd) {
+  if (!areResultsAvailable(election)) {
     const error = new Error("Election results are not available yet.");
     error.statusCode = 403;
     throw error;
   }
+
+  return buildElectionResults(election);
+};
+
+// Results can be read once voting is over: either the teacher closed it,
+// or the scheduled voting end has passed.
+const areResultsAvailable = (election) =>
+  election.status === "closed" || new Date() > election.votingEnd;
+
+// Counts the votes for every active post and works out the winner or a tie.
+const buildElectionResults = async (election) => {
+  const electionId = election._id;
 
   const categories = await ElectionCategory.find({
     electionId,
@@ -435,6 +446,81 @@ const getElectionResultsService = async ({ electionId }) => {
   return results;
 };
 
+// Teacher: make the results visible to students and post an announcement.
+const publishResultsService = async ({ electionId, teacherId }) => {
+  const election = await Election.findById(electionId);
+
+  if (!election) {
+    const error = new Error("Election not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (election.createdBy.toString() !== teacherId.toString()) {
+    const error = new Error("You are not allowed to publish these results.");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (election.status !== "closed") {
+    const error = new Error(
+      "Results can only be published after voting is closed.",
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (election.resultsPublishedAt) {
+    const error = new Error("Results have already been published.");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  election.resultsPublishedAt = new Date();
+  await election.save();
+
+  await Announcement.create({
+    electionId: election._id,
+    title: "Results are out",
+    message: `The results for ${election.title} have been published. Open the election to see the winners.`,
+    status: "active",
+    createdBy: teacherId,
+  });
+
+  return { resultsPublishedAt: election.resultsPublishedAt };
+};
+
+// Student: winners only (no vote counts), and only after the teacher publishes.
+const getPublishedResultsService = async ({ electionId }) => {
+  const election = await Election.findById(electionId);
+
+  if (!election) {
+    const error = new Error("Election not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!election.resultsPublishedAt) {
+    const error = new Error("Results have not been published yet.");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const results = await buildElectionResults(election);
+
+  return {
+    resultsPublishedAt: election.resultsPublishedAt,
+    posts: results.map((post) => ({
+      categoryId: post.categoryId,
+      categoryName: post.categoryName,
+      hasCandidates: post.candidates.length > 0,
+      isTie: post.isTie,
+      winnerName: post.winner?.name ?? null,
+      winnerCandidateId: post.winner?.candidateId ?? null,
+    })),
+  };
+};
+
 export {
   castVoteService,
   castBallotService,
@@ -442,4 +528,6 @@ export {
   getApprovedCandidatesService,
   getMyVotingStatusService,
   getElectionResultsService,
+  publishResultsService,
+  getPublishedResultsService,
 };

@@ -3,6 +3,8 @@ import {
   getApprovedCandidatesService,
   getMyVotingStatusService,
   getElectionResultsService,
+  publishResultsService,
+  getPublishedResultsService,
   castVoteService,
   castBallotService,
 } from "../services/votingServices.js";
@@ -136,7 +138,44 @@ const getElectionResults = async (req, res) => {
       .json({ success: false, message: error.message, data: null });
   }
 };
+const publishResults = async (req, res) => {
+  try {
+    const { electionId } = req.params;
+    const data = await publishResultsService({
+      electionId,
+      teacherId: req.user.id,
+    });
+    return res.status(200).json({
+      success: true,
+      message: "Results published to students.",
+      data,
+    });
+  } catch (error) {
+    return res
+      .status(error.statusCode || 400)
+      .json({ success: false, message: error.message, data: null });
+  }
+};
+
+const getPublishedResults = async (req, res) => {
+  try {
+    const { electionId } = req.params;
+    const data = await getPublishedResultsService({ electionId });
+    return res.status(200).json({
+      success: true,
+      message: "Published results retrieved successfully.",
+      data,
+    });
+  } catch (error) {
+    return res
+      .status(error.statusCode || 400)
+      .json({ success: false, message: error.message, data: null });
+  }
+};
+
 export {
+  publishResults,
+  getPublishedResults,
   castVote,
   getActiveElections,
   getApprovedCandidates,
