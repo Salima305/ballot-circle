@@ -111,6 +111,11 @@ function TeacherResults() {
                     Published to students on{" "}
                     {new Date(election.resultsPublishedAt).toLocaleString()}
                   </p>
+                ) : results.ballotsCast === 0 ? (
+                  <p className="text-sm text-gray-700">
+                    No ballots were cast in this election, so there are no
+                    results to publish.
+                  </p>
                 ) : confirmingPublish ? (
                   <div>
                     <p className="text-sm text-gray-700">

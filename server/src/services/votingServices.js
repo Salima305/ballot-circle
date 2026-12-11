@@ -499,6 +499,16 @@ const publishResultsService = async ({ electionId, teacherId }) => {
     throw error;
   }
 
+  // Nothing to declare if nobody voted (e.g. voting was never opened).
+  const ballotCount = await Vote.countDocuments({ electionId: election._id });
+  if (ballotCount === 0) {
+    const error = new Error(
+      "No ballots were cast in this election, so there are no results to publish.",
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
   election.resultsPublishedAt = new Date();
   await election.save();
 
