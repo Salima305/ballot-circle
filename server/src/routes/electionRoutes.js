@@ -6,6 +6,7 @@ import {
   getElectionById,
   updateElection,
   setElectionVoting,
+  deleteElection,
 } from "../controllers/electionControllers.js";
 
 import { protect, allowedRoles } from "../middleware/authMiddleware.js";
@@ -24,6 +25,7 @@ router.get(
 );
 
 router.put("/:id", protect, allowedRoles("Teacher"), updateElection);
+router.delete("/:id", protect, allowedRoles("Teacher"), deleteElection);
 router.patch(
   "/:id/voting-control",
   protect,

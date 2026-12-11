@@ -1,6 +1,7 @@
 import Election from "../models/Election.js";
 import Candidate from "../models/Candidate.js";
 import ElectionCategory from "../models/ElectionCategory.js";
+import Announcement from "../models/Announcement.js";
 import { countEligibleVoters } from "./votingServices.js";
 
 const createElectionService = async ({
@@ -324,7 +325,39 @@ const setElectionVotingService = async (electionId, teacherId, action) => {
   return election;
 };
 
+// Delete an election that never started. Only drafts with no candidacies can
+// be deleted; their posts and announcements are removed with them.
+const deleteElectionService = async (electionId, teacherId) => {
+  const election = await Election.findById(electionId);
+
+  if (!election) {
+    throw new Error("Election not found");
+  }
+
+  if (election.createdBy.toString() !== teacherId.toString()) {
+    throw new Error("You are not allowed to delete this election");
+  }
+
+  if (election.status !== "draft") {
+    throw new Error("Only draft elections can be deleted");
+  }
+
+  const candidacyCount = await Candidate.countDocuments({
+    electionId: election._id,
+  });
+  if (candidacyCount > 0) {
+    throw new Error(
+      "This election already has candidacies, so it can't be deleted",
+    );
+  }
+
+  await ElectionCategory.deleteMany({ electionId: election._id });
+  await Announcement.deleteMany({ electionId: election._id });
+  await Election.deleteOne({ _id: election._id });
+};
+
 export {
+  deleteElectionService,
   createElectionService,
   getElectionsService,
   getElectionByIdService,

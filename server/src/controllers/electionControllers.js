@@ -4,6 +4,7 @@ import {
   getElectionByIdService,
   updateElectionService,
   setElectionVotingService,
+  deleteElectionService,
 } from "../services/electionServices.js";
 
 const createElection = async (req, res) => {
@@ -107,6 +108,27 @@ const getElectionById = async (req, res) => {
   }
 };
 
+const deleteElection = async (req, res) => {
+  try {
+    await deleteElectionService(req.params.id, req.user.id);
+    return res.status(200).json({
+      success: true,
+      message: "Draft election deleted",
+      data: null,
+    });
+  } catch (error) {
+    const statusCode =
+      error.message === "Election not found"
+        ? 404
+        : error.message.includes("not allowed")
+          ? 403
+          : 400;
+    return res
+      .status(statusCode)
+      .json({ success: false, message: error.message, data: null });
+  }
+};
+
 const updateElection = async (req, res) => {
   try {
     const { id } = req.params;
@@ -174,4 +196,5 @@ export {
   getElectionById,
   updateElection,
   setElectionVoting,
+  deleteElection,
 };

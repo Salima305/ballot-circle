@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api/api";
+import ResultsNotice from "../../components/results/ResultsNotice";
 import StudentSidebar from "../../components/student/StudentSidebar";
 import { toast } from "react-toastify";
+import { ELECTION_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function StudentElectionDetails() {
   const navigate = useNavigate();
@@ -169,51 +171,18 @@ function StudentElectionDetails() {
                   Status
                 </p>
                 <p className="mt-1 font-semibold text-[#06284d]">
-                  {election.status === "application_open"
-                    ? "Application Open"
-                    : election.status === "voting_open"
-                      ? "Voting Open"
-                      : election.status === "review"
-                        ? "Under Review"
-                        : election.status === "closed"
-                          ? "Closed"
-                          : election.status === "cancelled"
-                            ? "Cancelled"
-                            : "Draft"}
+                  {statusInfo(ELECTION_STATUS, election.status).label}
                 </p>
               </div>
             </div>
           </div>
           {publishedResults && (
-            <section className="mt-6 rounded-2xl border border-[#e7c46a] bg-[#fffaf0] p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#8b6f47]">
-                Results
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-[#06284d]">
-                Winners
-              </h2>
-              <ul className="mt-4 divide-y divide-[#efe3c8]">
-                {publishedResults.posts.map((post) => (
-                  <li
-                    key={post.categoryId}
-                    className="flex flex-wrap items-center justify-between gap-2 py-3"
-                  >
-                    <span className="text-sm text-gray-600">
-                      {post.categoryName}
-                    </span>
-                    <span className="text-sm font-bold text-[#06284d]">
-                      {post.winnerName
-                        ? post.winnerName
-                        : post.isTie
-                          ? "Tie: your teacher will decide"
-                          : post.hasCandidates
-                            ? "No votes cast"
-                            : "No candidates"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <div className="mt-6">
+              <ResultsNotice
+                election={election}
+                posts={publishedResults.posts}
+              />
+            </div>
           )}
           {!myCandidacy && !candidacyLoading && !applicationsOpen && (
             <p className="mt-6 rounded-xl border border-[#e6dccb] bg-[#fffaf0] p-4 text-sm text-[#5f6672]">

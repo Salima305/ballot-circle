@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
 import { toast } from "react-toastify";
+import { ELECTION_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function ElectionDetails() {
   const { id } = useParams();
@@ -247,20 +248,10 @@ function ElectionDetails() {
 
               <span
                 className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] ${
-                  election.status === "application_open"
-                    ? "border-[#e7c46a] bg-[#fff7df] text-[#9a6500]"
-                    : election.status === "voting_open"
-                      ? "border-[#b7e4c7] bg-[#eefaf2] text-[#187a3d]"
-                      : election.status === "review"
-                        ? "border-[#c9c3e8] bg-[#f4f1fc] text-[#5b4b91]"
-                        : election.status === "closed"
-                          ? "border-[#d8d0c0] bg-[#f4f2ed] text-[#77736b]"
-                          : election.status === "cancelled"
-                            ? "border-[#efb7b7] bg-[#fff4f4] text-[#b42318]"
-                            : "border-[#cbd5e1] bg-[#f1f5f9] text-[#475569]"
+                  statusInfo(ELECTION_STATUS, election.status).badge
                 }`}
               >
-                {election.status.replace("_", " ")}
+                {statusInfo(ELECTION_STATUS, election.status).label}
               </span>
             </div>
             <div className="mt-6 flex flex-wrap gap-3 border-t border-[#e5dfd2] pt-5">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import StudentSidebar from "../../components/student/StudentSidebar";
+import { ELECTION_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function StudentElections() {
   const navigate = useNavigate();
@@ -10,6 +11,22 @@ function StudentElections() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [appliedElectionId, setAppliedElectionId] = useState(null);
+
+  // A student can hold one candidacy per election. Load their latest one so
+  // the "Apply" button is hidden for the election they already applied to.
+  useEffect(() => {
+    const fetchMyCandidacy = async () => {
+      try {
+        const response = await api.get("/candidates/me");
+        setAppliedElectionId(response.data.data?.electionId ?? null);
+      } catch {
+        setAppliedElectionId(null);
+      }
+    };
+
+    fetchMyCandidacy();
+  }, []);
 
   useEffect(() => {
     const fetchElections = async () => {
@@ -129,19 +146,39 @@ function StudentElections() {
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          `/student/elections/${
-                            election.electionId || election._id
-                          }`,
-                        )
-                      }
-                      className="w-full shrink-0 rounded-lg bg-[#06284d] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68] sm:w-auto"
-                    >
-                      View Election
-                    </button>
+                    <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+                      {election.status === "application_open" &&
+                        String(appliedElectionId) !==
+                          String(election.electionId || election._id) && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(
+                                `/student/elections/${
+                                  election.electionId || election._id
+                                }`,
+                              )
+                            }
+                            className="rounded-lg bg-[#f59e0b] px-5 py-2.5 text-sm font-semibold text-[#06284d] transition hover:bg-amber-400"
+                          >
+                            Apply for candidacy
+                          </button>
+                        )}
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `/student/elections/${
+                              election.electionId || election._id
+                            }`,
+                          )
+                        }
+                        className="rounded-lg bg-[#06284d] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a68]"
+                      >
+                        View Election
+                      </button>
+                    </div>
                   </div>
 
                   <div className="mt-5 grid gap-4 border-t border-[#ebe5da] pt-5 sm:grid-cols-2">
@@ -151,17 +188,7 @@ function StudentElections() {
                       </p>
 
                       <p className="mt-1 text-sm font-semibold text-[#06284d]">
-                        {election.status === "application_open"
-                          ? "Application Open"
-                          : election.status === "voting_open"
-                            ? "Voting Open"
-                            : election.status === "review"
-                              ? "Under Review"
-                              : election.status === "closed"
-                                ? "Closed"
-                                : election.status === "cancelled"
-                                  ? "Cancelled"
-                                  : "Draft"}
+                        {statusInfo(ELECTION_STATUS, election.status).label}
                       </p>
                     </div>
 

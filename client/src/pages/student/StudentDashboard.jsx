@@ -2,24 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import StudentSidebar from "../../components/student/StudentSidebar";
-
-const statusLabels = {
-  draft: "Draft",
-  application_open: "Application Open",
-  review: "Under Review",
-  voting_open: "Voting Open",
-  closed: "Closed",
-  cancelled: "Cancelled",
-};
-
-const candidacyLabels = {
-  draft: "Draft",
-  collecting_supporters: "Collecting Supporters",
-  ready_for_review: "Ready for Review",
-  approved: "Approved",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-};
+import {
+  ELECTION_STATUS,
+  getCandidacyStatus,
+  statusInfo,
+} from "../../utils/statusLabels";
 
 function StudentDashboard() {
   const navigate = useNavigate();
@@ -187,7 +174,7 @@ function StudentDashboard() {
                           </p>
 
                           <span className="mt-3 inline-block rounded-full bg-[#fff4c2] px-3 py-1 text-xs font-semibold text-[#8a6500]">
-                            {statusLabels[election.status] || election.status}
+                            {statusInfo(ELECTION_STATUS, election.status).label}
                           </span>
                         </div>
 
@@ -230,7 +217,7 @@ function StudentDashboard() {
 
                 <span className="rounded-full bg-[#f1eee6] px-3 py-1 text-xs font-semibold text-gray-600">
                   {candidacy
-                    ? candidacyLabels[candidacy.status] || candidacy.status
+                    ? getCandidacyStatus(candidacy).label
                     : "No active candidacy"}
                 </span>
               </div>

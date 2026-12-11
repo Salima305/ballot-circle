@@ -126,7 +126,15 @@ function TeacherElections() {
           ) : (
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               {elections.map((election) => (
-                <ElectionCard key={election._id} election={election} />
+                <ElectionCard
+                  key={election._id}
+                  election={election}
+                  onDeleted={(deletedId) =>
+                    setElections((current) =>
+                      current.filter((item) => item._id !== deletedId),
+                    )
+                  }
+                />
               ))}
             </div>
           )}

@@ -115,7 +115,7 @@ function Login() {
             First time here?{" "}
             <button
               type="button"
-              onClick={() => navigate("/student/activate")}
+              onClick={() => navigate("/activate")}
               className={authLinkClass}
             >
               Activate your student account

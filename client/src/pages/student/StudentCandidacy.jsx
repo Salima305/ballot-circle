@@ -4,6 +4,11 @@ import { toast } from "react-toastify";
 import api from "../../api/api";
 import StudentSidebar from "../../components/student/StudentSidebar";
 import { useNavigate } from "react-router-dom";
+import {
+  SUPPORTER_STATUS,
+  getCandidacyStatus,
+  statusInfo,
+} from "../../utils/statusLabels";
 
 function StudentCandidacy() {
   const navigate = useNavigate();
@@ -396,17 +401,7 @@ function StudentCandidacy() {
                   </p>
 
                   <p className="mt-2 text-xl font-bold text-[#06284d]">
-                    {candidacy.status === "collecting_supporters"
-                      ? "Collecting Supporters"
-                      : candidacy.status === "ready_for_review"
-                        ? "Ready for Review"
-                        : candidacy.status === "approved"
-                          ? "Approved"
-                          : candidacy.status === "rejected"
-                            ? "Rejected"
-                            : candidacy.status === "withdrawn"
-                              ? "Withdrawn"
-                              : candidacy.status}
+                    {getCandidacyStatus(candidacy).label}
                   </p>
                 </div>
               </div>
@@ -570,13 +565,7 @@ function StudentCandidacy() {
 
                         <span
                           className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
-                            invitation.status === "Accepted"
-                              ? "bg-green-50 text-green-800"
-                              : invitation.status === "Declined"
-                                ? "bg-red-50 text-red-700"
-                                : invitation.status === "Pending"
-                                  ? "bg-amber-50 text-amber-800"
-                                  : "bg-gray-100 text-gray-600"
+                            statusInfo(SUPPORTER_STATUS, invitation.status).badge
                           }`}
                         >
                           {invitation.status}

@@ -67,7 +67,7 @@ function TeacherSidebar() {
   ];
   const profileActive = location.pathname === "/teacher/profile";
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-[#06284d] text-[#f7f3e8]">
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col print:hidden bg-[#06284d] text-[#f7f3e8]">
       <div className="border-b border-white/15 px-5 py-5">
         <h1 className="text-lg font-bold text-white">BallotCircle</h1>
         <p className="mt-1 text-xs font-medium uppercase tracking-wide text-[#f59e0b]">

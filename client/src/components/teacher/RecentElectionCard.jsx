@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
+import { ELECTION_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function RecentElectionCard({ election }) {
   const navigate = useNavigate();
 
-  const statusLabel = election.status.replaceAll("_", " ").toUpperCase();
+  const statusLabel = statusInfo(ELECTION_STATUS, election.status).label;
 
   return (
     <div className="flex h-full flex-col rounded-xl border border-[#e5dccb] bg-[#fcfaf5] p-5">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import api from "../../api/api";
 import TeacherSidebar from "../../components/teacher/TeacherSidebar";
+import { ANNOUNCEMENT_STATUS, statusInfo } from "../../utils/statusLabels";
 
 function TeacherAnnouncements() {
   const [elections, setElections] = useState([]);
@@ -307,12 +308,10 @@ function TeacherAnnouncements() {
 
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        announcement.status === "active"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-600"
+                        statusInfo(ANNOUNCEMENT_STATUS, announcement.status).badge
                       }`}
                     >
-                      {announcement.status}
+{statusInfo(ANNOUNCEMENT_STATUS, announcement.status).label}
                     </span>
                   </div>
 
