@@ -36,11 +36,23 @@ function KioskPortal() {
   // Called after the teacher's password is confirmed by the server.
   const handleExitConfirmed = () => {
     unlockKiosk();
+    setShowExit(false);
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     }
-    setShowExit(false);
-    navigate("/teacher/dashboard", { replace: true });
+
+    // Opened from the sidebar (window.open): close this tab, so the teacher
+    // is back in the original dashboard tab instead of having two.
+    window.close();
+
+    // The browser only lets a page close a tab that a script opened. If the
+    // kiosk was opened by typing /kiosk, the tab is still here a moment
+    // later, so show the dashboard in it instead.
+    setTimeout(() => {
+      if (!window.closed) {
+        navigate("/teacher/dashboard", { replace: true });
+      }
+    }, 300);
   };
 
   const [email, setEmail] = useState("");
