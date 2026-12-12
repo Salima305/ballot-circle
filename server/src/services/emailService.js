@@ -50,4 +50,34 @@ const sendStudentInvitation = async (email, activationLink, teacherName) => {
   });
 };
 
-export { sendPasswordResetOTP, sendStudentInvitation, EMAIL_SEND_FAILED };
+// Tells the teacher that voting closed on its own (end time or 100% turnout).
+const sendVotingClosedEmail = async (
+  email,
+  { teacherName, electionTitle, reason, ballotsCast, eligibleVoters },
+) => {
+  const why =
+    reason === "turnout"
+      ? "every eligible student has voted"
+      : "the voting end time was reached";
+
+  await deliver({
+    from: process.env.EMAIL_USER,
+    to: email,
+    subject: `Voting closed: ${electionTitle}`,
+    text: `Hello ${teacherName},
+
+Voting for "${electionTitle}" has closed because ${why}.
+
+Ballots cast: ${ballotsCast} of ${eligibleVoters} eligible students.
+
+The voting kiosk no longer accepts votes. You can review the results and
+publish them from the election page in BallotCircle.`,
+  });
+};
+
+export {
+  sendPasswordResetOTP,
+  sendStudentInvitation,
+  sendVotingClosedEmail,
+  EMAIL_SEND_FAILED,
+};

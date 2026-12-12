@@ -11,6 +11,7 @@ import {
   reactivateStudentService,
   getSupporterStudentsService,
   updateStudentService,
+  deleteStudentService,
 } from "../services/studentServices.js";
 
 const inviteStudent = async (req, res) => {
@@ -231,7 +232,25 @@ const reactivateStudent = async (req, res) => {
   }
 };
 
+const deleteStudent = async (req, res) => {
+  try {
+    await deleteStudentService(req.params.id);
+    return res.status(200).json({
+      success: true,
+      message: "Student deleted.",
+      data: null,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 400).json({
+      success: false,
+      message: error.message,
+      data: null,
+    });
+  }
+};
+
 export {
+  deleteStudent,
   inviteStudent,
   activateStudent,
   getAllStudents,

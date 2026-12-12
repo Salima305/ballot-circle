@@ -5,8 +5,8 @@ import {
   getElectionResultsService,
   publishResultsService,
   getPublishedResultsService,
-  castVoteService,
   castBallotService,
+  closeElectionIfEveryoneVoted,
 } from "../services/votingServices.js";
 import { endKioskSessionService } from "../services/authServices.js";
 
@@ -31,26 +31,6 @@ const sendVoteError = (res, error) => {
   });
 };
 
-const castVote = async (req, res) => {
-  try {
-    const { candidateId, categoryId } = req.body;
-    const { electionId } = req.params;
-    const vote = await castVoteService({
-      electionId,
-      categoryId,
-      candidateId,
-      voterId: req.user.id,
-    });
-    return res.status(200).json({
-      success: true,
-      message: "Vote casted successfully.",
-      data: vote,
-    });
-  } catch (error) {
-    return sendVoteError(res, error);
-  }
-};
-
 const castBallot = async (req, res) => {
   try {
     const { electionId } = req.params;
@@ -68,10 +48,19 @@ const castBallot = async (req, res) => {
       kioskSessionId: req.user.kioskSessionId,
     });
 
+    // If that was the last eligible student, voting closes now. A problem
+    // here must not undo the vote, so it is only logged.
+    let electionClosed = false;
+    try {
+      electionClosed = await closeElectionIfEveryoneVoted(electionId);
+    } catch (closeError) {
+      console.error("[voting] auto-close check failed:", closeError.message);
+    }
+
     return res.status(201).json({
       success: true,
       message: "Ballot submitted successfully.",
-      data: votes,
+      data: { votes, electionClosed },
     });
   } catch (error) {
     return sendVoteError(res, error);
@@ -183,7 +172,6 @@ const getPublishedResults = async (req, res) => {
 export {
   publishResults,
   getPublishedResults,
-  castVote,
   getActiveElections,
   getApprovedCandidates,
   getMyVotingStatus,

@@ -69,4 +69,18 @@ const allowedRoles = (...roles) => {
   };
 };
 
-export { protect, allowedRoles };
+// Voting routes: only a token from the classroom kiosk is accepted, so a
+// student cannot vote from their own phone or laptop with a normal login.
+// (protect has already checked that the kiosk session is still current.)
+const requireKioskSession = (req, res, next) => {
+  if (!req.user?.kioskSessionId) {
+    return res.status(403).json({
+      success: false,
+      message: "Voting is only available at the classroom voting kiosk.",
+      data: null,
+    });
+  }
+  next();
+};
+
+export { protect, allowedRoles, requireKioskSession };

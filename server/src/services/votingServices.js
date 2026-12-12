@@ -4,121 +4,9 @@ import Student from "../models/Student.js";
 import Vote from "../models/Vote.js";
 import ElectionCategory from "../models/ElectionCategory.js";
 import Announcement from "../models/Announcement.js";
+import Teacher from "../models/Teacher.js";
+import { sendVotingClosedEmail } from "./emailService.js";
 import mongoose from "mongoose";
-
-const castVoteService = async ({
-  electionId,
-  voterId,
-  candidateId,
-  categoryId,
-}) => {
-  if (!electionId) {
-    throw new Error("Election ID is required.");
-  }
-  if (!voterId) {
-    throw new Error("Student authentication is required.");
-  }
-
-  if (!candidateId) {
-    throw new Error("Candidate ID is required.");
-  }
-  if (!categoryId) {
-    throw new Error("Category ID is required.");
-  }
-
-  const election = await Election.findById(electionId);
-
-  if (!election) {
-    throw new Error("Election not found.");
-  }
-  if (election.status !== "voting_open") {
-    const error = new Error("Voting is not currently open.");
-    error.statusCode = 403;
-    throw error;
-  }
-  const category = await ElectionCategory.findOne({
-    _id: categoryId,
-    electionId,
-    isActive: true,
-  });
-
-  if (!category) {
-    const error = new Error("Election category not found or is not active.");
-    error.statusCode = 400;
-    throw error;
-  }
-  const now = new Date();
-
-  if (now < election.votingStart || now > election.votingEnd) {
-    const error = new Error("Voting is not currently open.");
-    error.statusCode = 403;
-    throw error;
-  }
-
-  const voter = await Student.findById(voterId);
-  if (!voter) {
-    throw new Error("Student not found.");
-  }
-  if (voter.status !== "active") {
-    const error = new Error("Only active students can vote.");
-    error.statusCode = 403;
-    throw error;
-  }
-
-  const minimumAttendance =
-    election.eligibilityPolicy?.minAttendancePercentage ?? 80;
-
-  if (
-    typeof voter.attendancePercentage !== "number" ||
-    voter.attendancePercentage < minimumAttendance
-  ) {
-    const error = new Error(
-      `Your attendance must be at least ${minimumAttendance}% to vote.`,
-    );
-    error.statusCode = 403;
-    throw error;
-  }
-
-  const candidate = await Candidate.findOne({
-    _id: candidateId,
-    electionId,
-    categoryId,
-    status: "approved",
-  });
-
-  if (!candidate) {
-    const error = new Error(
-      "Candidate is not eligible for this election category.",
-    );
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const existingVote = await Vote.findOne({
-    voterId,
-    electionId,
-    categoryId,
-  });
-  if (existingVote) {
-    const error = new Error("You have already voted in this election post.");
-    error.statusCode = 409;
-    throw error;
-  }
-
-  const vote = await Vote.create({
-    voterId,
-    candidateId,
-    electionId,
-    categoryId,
-  });
-  return {
-    voteId: vote._id,
-    voterId: vote.voterId,
-    candidateId: vote.candidateId,
-    electionId: vote.electionId,
-    categoryId: vote.categoryId,
-  };
-};
 
 const castBallotService = async ({ electionId, voterId, selections }) => {
   if (!electionId) {
@@ -383,6 +271,75 @@ const countEligibleVoters = (election) =>
     },
   });
 
+// Closes an election in one place, whoever triggers it: the status job
+// (end time), the last eligible ballot (100% turnout) or the teacher.
+// The update only matches an election that is not closed yet, so if two
+// triggers happen at the same moment, only one of them closes it (and only
+// one email is sent). Returns the closed election, or null if it was
+// already closed.
+const closeElectionService = async (
+  election,
+  { closedBy = null, reason = "time" } = {},
+) => {
+  const eligibleVoterCount = await countEligibleVoters(election);
+
+  const closed = await Election.findOneAndUpdate(
+    { _id: election._id, status: { $nin: ["closed", "cancelled"] } },
+    {
+      $set: {
+        status: "closed",
+        closedAt: new Date(),
+        closedBy, // null = closed by the system, not a teacher
+        eligibleVoterCount, // frozen on voting day (turnout snapshot)
+      },
+    },
+    { new: true },
+  );
+
+  // The system closed it (time or turnout): tell the teacher by email.
+  // A failed email must not undo the closing, so it is only logged.
+  if (closed && !closedBy) {
+    notifyTeacherVotingClosed(closed, reason).catch((error) =>
+      console.error("[voting] close notification failed:", error.message),
+    );
+  }
+
+  return closed;
+};
+
+// After each ballot: if every eligible student has now voted, close voting.
+const closeElectionIfEveryoneVoted = async (electionId) => {
+  const election = await Election.findById(electionId);
+  if (!election || election.status !== "voting_open") return false;
+
+  const [eligible, voterIds] = await Promise.all([
+    countEligibleVoters(election),
+    Vote.distinct("voterId", { electionId }),
+  ]);
+
+  if (eligible === 0 || voterIds.length < eligible) return false;
+
+  const closed = await closeElectionService(election, { reason: "turnout" });
+  return Boolean(closed);
+};
+
+const notifyTeacherVotingClosed = async (election, reason) => {
+  const teacher = await Teacher.findById(election.createdBy).select(
+    "name email",
+  );
+  if (!teacher?.email) return;
+
+  const voterIds = await Vote.distinct("voterId", { electionId: election._id });
+
+  await sendVotingClosedEmail(teacher.email, {
+    teacherName: teacher.name,
+    electionTitle: election.title,
+    reason,
+    ballotsCast: voterIds.length,
+    eligibleVoters: election.eligibleVoterCount,
+  });
+};
+
 // Results can be read once voting is over: either the teacher closed it,
 // or the scheduled voting end has passed.
 const areResultsAvailable = (election) =>
@@ -555,7 +512,8 @@ const getPublishedResultsService = async ({ electionId }) => {
 };
 
 export {
-  castVoteService,
+  closeElectionService,
+  closeElectionIfEveryoneVoted,
   castBallotService,
   getActiveElectionsService,
   getApprovedCandidatesService,

@@ -1,6 +1,6 @@
 import Election from "../models/Election.js";
 import ElectionCategory from "../models/ElectionCategory.js";
-import { countEligibleVoters } from "./votingServices.js";
+import { closeElectionService } from "./votingServices.js";
 
 const updateElectionStatusService = async () => {
   const now = new Date();
@@ -44,15 +44,13 @@ const updateElectionStatusService = async () => {
 
     // 4. Save only if something actually changed.
     if (newStatus !== election.status) {
-      election.status = newStatus;
-
       if (newStatus === "closed") {
-        election.closedAt = now;
-        election.closedBy = null; // null = closed by the system, not a teacher
-        // Freeze the number of eligible voters on voting day.
-        election.eligibleVoterCount = await countEligibleVoters(election);
+        // Shared closing step: snapshot + email to the teacher.
+        await closeElectionService(election, { reason: "time" });
+        continue;
       }
 
+      election.status = newStatus;
       await election.save();
     }
   }

@@ -19,6 +19,37 @@ function KioskPortal() {
     lockKiosk();
   }, []);
 
+  // Is any election open for voting right now? null = still checking.
+  // Asked with the teacher's session (the kiosk is signed in as the teacher).
+  const [votingOpen, setVotingOpen] = useState(null);
+
+  const checkVotingStatus = async () => {
+    try {
+      const response = await api.get("/elections", {
+        params: { status: "voting_open" },
+      });
+      const now = new Date();
+      const openNow = (response.data.data || []).some(
+        (election) =>
+          new Date(election.votingStart) <= now &&
+          new Date(election.votingEnd) > now,
+      );
+      setVotingOpen(openNow);
+    } catch {
+      // If the check itself fails, keep the sign-in form available:
+      // the server still refuses any ballot outside the voting time.
+      setVotingOpen((current) => (current === null ? true : current));
+    }
+  };
+
+  // Check now and every 30 seconds, so the kiosk locks itself when the
+  // end time is reached or every eligible student has voted.
+  useEffect(() => {
+    checkVotingStatus();
+    const timer = setInterval(checkVotingStatus, 30 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   // Keep the "Full screen" button in step when Esc leaves full screen.
   useEffect(() => {
     const handleChange = () =>
@@ -104,6 +135,8 @@ function KioskPortal() {
     clearTimeout(resetTimerRef.current);
     resetTimerRef.current = null;
     endKioskSession();
+    // That ballot may have been the last one (100% turnout): check again.
+    checkVotingStatus();
     setStudentSession(null);
     setElections([]);
     setSelectedElection(null);
@@ -326,7 +359,28 @@ function KioskPortal() {
             </div>
           )}
 
-          {!studentSession && (
+          {!studentSession && votingOpen === null && (
+            <p className="mt-6 text-sm text-gray-600">
+              Checking voting status...
+            </p>
+          )}
+
+          {/* Locked: no election is open for voting right now (the end time
+              passed, every eligible student voted, or it hasn't started). */}
+          {!studentSession && votingOpen === false && (
+            <div className="mt-6 rounded-2xl border border-[#e5dccb] bg-[#f7f3e8] p-6 text-center">
+              <FiLock className="mx-auto h-8 w-8 text-[#06284d]" />
+              <p className="mt-3 text-lg font-bold text-[#06284d]">
+                Voting is closed
+              </p>
+              <p className="mt-2 text-sm leading-6 text-gray-600">
+                No election is open for voting right now. When voting ends, the
+                teacher is notified by email.
+              </p>
+            </div>
+          )}
+
+          {!studentSession && votingOpen && (
             <form onSubmit={handleLogin} className="mt-6 space-y-5">
               <div>
                 <label

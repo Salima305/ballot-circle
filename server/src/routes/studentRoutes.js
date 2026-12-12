@@ -11,6 +11,7 @@ import {
   reactivateStudent,
   getSupporterStudents,
   updateStudent,
+  deleteStudent,
 } from "../controllers/studentControllers.js";
 import { protect, allowedRoles } from "../middleware/authMiddleware.js";
 
@@ -29,6 +30,7 @@ router.get("/profile", protect, allowedRoles("Student"), getProfile);
 router.put("/profile", protect, allowedRoles("Student"), updateProfile);
 router.get("/:id", protect, allowedRoles("Teacher"), getStudent);
 router.put("/:id", protect, allowedRoles("Teacher"), updateStudent);
+router.delete("/:id", protect, allowedRoles("Teacher"), deleteStudent);
 router.post(
   "/:id/resend-invitation",
   protect,

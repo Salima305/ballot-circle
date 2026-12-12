@@ -211,9 +211,26 @@ const getStudentService = async (id) => {
   return student;
 };
 
-const updateStudentService = async (studentId, { name, email, rollNo }) => {
+const updateStudentService = async (
+  studentId,
+  { name, email, rollNo, attendancePercentage },
+) => {
   if (!name?.trim() || !email?.trim() || !rollNo?.trim()) {
     const error = new Error("All fields are required.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Attendance decides who may stand and vote, so the teacher can correct it.
+  const attendance = Number(attendancePercentage);
+  if (
+    attendancePercentage === undefined ||
+    attendancePercentage === "" ||
+    Number.isNaN(attendance) ||
+    attendance < 0 ||
+    attendance > 100
+  ) {
+    const error = new Error("Attendance must be a number between 0 and 100.");
     error.statusCode = 400;
     throw error;
   }
@@ -225,6 +242,7 @@ const updateStudentService = async (studentId, { name, email, rollNo }) => {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         rollNo: rollNo.trim(),
+        attendancePercentage: attendance,
       },
       {
         new: true,
@@ -392,7 +410,32 @@ const reactivateStudentService = async (studentId) => {
   await student.save();
   return student;
 };
+// Delete a student who never activated their account (status "invited").
+// An activated student may have applied, supported or voted, and deleting
+// them would break those records, so for them "Suspend" is used instead.
+const deleteStudentService = async (studentId) => {
+  const student = await Student.findById(studentId);
+
+  if (!student) {
+    const error = new Error("Student not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (student.status !== "invited") {
+    const error = new Error(
+      "Only students who have not activated their account can be deleted. Suspend this student instead.",
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  await StudentInvitation.deleteMany({ studentId: student._id });
+  await Student.deleteOne({ _id: student._id });
+};
+
 export {
+  deleteStudentService,
   inviteStudentService,
   activateStudentService,
   getAllStudentsService,

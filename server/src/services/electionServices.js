@@ -2,7 +2,7 @@ import Election from "../models/Election.js";
 import Candidate from "../models/Candidate.js";
 import ElectionCategory from "../models/ElectionCategory.js";
 import Announcement from "../models/Announcement.js";
-import { countEligibleVoters } from "./votingServices.js";
+import { closeElectionService } from "./votingServices.js";
 
 const createElectionService = async ({
   title,
@@ -354,11 +354,14 @@ const setElectionVotingService = async (electionId, teacherId, action) => {
       throw new Error("Voting is already closed");
     }
 
-    election.status = "closed";
-    election.closedAt = now;
-    election.closedBy = teacherId;
-    // Freeze the number of eligible voters on voting day.
-    election.eligibleVoterCount = await countEligibleVoters(election);
+    // Shared closing step (snapshot). No email: the teacher closed it.
+    const closed = await closeElectionService(election, {
+      closedBy: teacherId,
+    });
+    if (!closed) {
+      throw new Error("Voting is already closed");
+    }
+    return closed;
   } else {
     throw new Error("Action must be 'open' or 'close'");
   }
