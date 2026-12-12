@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
 import { logout } from "../../features/auth/authSlice";
 import api from "../../api/api";
+import { announceLogout } from "../../utils/authSync";
 import {
   FiGrid,
   FiList,
@@ -33,6 +34,7 @@ function StudentSidebar() {
       setLoggingOut(false);
       setShowLogoutModal(false);
       dispatch(logout());
+      announceLogout();
       navigate("/login");
     }
   };

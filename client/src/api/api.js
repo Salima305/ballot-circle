@@ -1,6 +1,6 @@
 import axios from "axios";
 import { store } from "../app/store";
-import { setAccessToken } from "../features/auth/authSlice";
+import { logout, setAccessToken } from "../features/auth/authSlice";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -56,6 +56,12 @@ api.interceptors.response.use(
 
         return api(originalRequest);
       } catch (refreshError) {
+        // The server rejected the refresh cookie (logged out elsewhere, or
+        // expired): the session is over, so clear it and let the route
+        // guards show /login. A network error is not a logout, so keep it.
+        if (refreshError.response?.status === 401) {
+          store.dispatch(logout());
+        }
         return Promise.reject(refreshError);
       }
     }

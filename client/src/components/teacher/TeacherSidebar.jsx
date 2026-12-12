@@ -15,6 +15,7 @@ import LogoutConfirmModal from "../LogoutConfirmModal";
 import { useDispatch } from "react-redux";
 import { logout } from "../../features/auth/authSlice";
 import api from "../../api/api";
+import { announceLogout } from "../../utils/authSync";
 
 function TeacherSidebar() {
   const user = useSelector((state) => state.auth.user);
@@ -35,6 +36,7 @@ function TeacherSidebar() {
       setLoggingOut(false);
       setShowLogoutModal(false);
       dispatch(logout());
+      announceLogout();
       navigate("/login");
     }
   };
