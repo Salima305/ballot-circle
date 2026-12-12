@@ -11,8 +11,9 @@ import {
   googleTeacherLogin,
   loginStudent,
   loginStudentKiosk,
+  verifyTeacherPassword,
 } from "../controllers/authControllers.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, allowedRoles } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -27,5 +28,11 @@ router.post("/student/google", googleStudentLogin);
 router.post("/teacher/google", googleTeacherLogin);
 router.post("/student/login", loginStudent);
 router.post("/student/kiosk-login", loginStudentKiosk);
+router.post(
+  "/teacher/verify-password",
+  protect,
+  allowedRoles("Teacher"),
+  verifyTeacherPassword,
+);
 
 export default router;

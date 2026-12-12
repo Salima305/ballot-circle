@@ -1,9 +1,48 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { FiLock, FiMaximize } from "react-icons/fi";
 import api from "../../api/api";
+import { lockKiosk, unlockKiosk } from "../../utils/kioskLock";
+import ExitKioskModal from "../../components/kiosk/ExitKioskModal";
 import { playSelectTick, playVoteRecordedBeep } from "../../utils/ballotSounds";
 import { toast } from "react-toastify";
 
 function KioskPortal() {
+  const navigate = useNavigate();
+  const [showExit, setShowExit] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(
+    Boolean(document.fullscreenElement),
+  );
+
+  // Opening the kiosk locks this tab (see utils/kioskLock.js).
+  useEffect(() => {
+    lockKiosk();
+  }, []);
+
+  // Keep the "Full screen" button in step when Esc leaves full screen.
+  useEffect(() => {
+    const handleChange = () =>
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", handleChange);
+    return () => document.removeEventListener("fullscreenchange", handleChange);
+  }, []);
+
+  const enterFullscreen = () => {
+    document.documentElement.requestFullscreen?.().catch(() => {
+      toast.error("Full screen is not available in this browser.");
+    });
+  };
+
+  // Called after the teacher's password is confirmed by the server.
+  const handleExitConfirmed = () => {
+    unlockKiosk();
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    setShowExit(false);
+    navigate("/teacher/dashboard", { replace: true });
+  };
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -630,8 +669,39 @@ function KioskPortal() {
           <p className="text-xs text-gray-500">
             Secure Classroom Election Portal
           </p>
+
+          {/* Teacher controls: hidden while a student is voting. */}
+          {!studentSession && (
+            <div className="mt-3 flex justify-center gap-4">
+              {!isFullscreen && document.fullscreenEnabled && (
+                <button
+                  type="button"
+                  onClick={enterFullscreen}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#06284d] hover:underline"
+                >
+                  <FiMaximize className="h-3.5 w-3.5" />
+                  Full screen
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowExit(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-[#06284d] hover:underline"
+              >
+                <FiLock className="h-3.5 w-3.5" />
+                Exit kiosk
+              </button>
+            </div>
+          )}
         </footer>
       </section>
+
+      <ExitKioskModal
+        open={showExit}
+        onCancel={() => setShowExit(false)}
+        onConfirmed={handleExitConfirmed}
+      />
     </main>
   );
 }

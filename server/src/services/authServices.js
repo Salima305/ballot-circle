@@ -525,7 +525,26 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
   return { student: toSafeUser(student), accessToken, refreshToken };
 };
 
+// Used by the kiosk's "Exit kiosk" button: checks the signed-in teacher's
+// own password again before the kiosk tab goes back to the dashboard.
+const verifyTeacherPasswordService = async ({ teacherId, password }) => {
+  if (!password) {
+    throw new Error("Password is required");
+  }
+
+  const teacher = await Teacher.findById(teacherId);
+  if (!teacher) {
+    throw new Error("Teacher not found");
+  }
+
+  const isMatch = await bcrypt.compare(password, teacher.passwordHash);
+  if (!isMatch) {
+    throw new Error("Incorrect password.");
+  }
+};
+
 export {
+  verifyTeacherPasswordService,
   registerTeacherService,
   loginTeacherService,
   refreshService,

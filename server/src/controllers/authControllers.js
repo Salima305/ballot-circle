@@ -8,6 +8,7 @@ import {
   resetPasswordService,
   googleLoginService,
   loginStudentService,
+  verifyTeacherPasswordService,
 } from "../services/authServices.js";
 
 const registerTeacher = async (req, res) => {
@@ -279,7 +280,26 @@ const loginStudentKiosk = async (req, res) => {
   }
 };
 
+// 400 (not 401) for a wrong password on purpose: the client treats 401 as
+// "access token expired" and would try to refresh the session instead.
+const verifyTeacherPassword = async (req, res) => {
+  try {
+    await verifyTeacherPasswordService({
+      teacherId: req.user.id,
+      password: req.body.password,
+    });
+    res.status(200).json({
+      success: true,
+      message: "Password confirmed",
+      data: null,
+    });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message, data: null });
+  }
+};
+
 export {
+  verifyTeacherPassword,
   registerTeacher,
   loginTeacher,
   refreshToken,
