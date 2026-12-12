@@ -82,9 +82,28 @@ function KioskPortal() {
     resetTimerRef.current = setTimeout(resetKiosk, delayMs);
   };
 
+  // The current student's kiosk token, kept in a ref so a reset scheduled
+  // earlier (by a timer) still knows which token to end.
+  const kioskTokenRef = useRef(null);
+
+  // Tell the server to end the kiosk session. After a ballot the server has
+  // already ended it, so a 401 here is expected and ignored.
+  const endKioskSession = () => {
+    const token = kioskTokenRef.current;
+    kioskTokenRef.current = null;
+    if (!token) return;
+    api
+      .post("/auth/student/kiosk-logout", null, {
+        headers: { Authorization: `Bearer ${token}` },
+        skipAuthRefresh: true,
+      })
+      .catch(() => {});
+  };
+
   const resetKiosk = () => {
     clearTimeout(resetTimerRef.current);
     resetTimerRef.current = null;
+    endKioskSession();
     setStudentSession(null);
     setElections([]);
     setSelectedElection(null);
@@ -234,13 +253,16 @@ function KioskPortal() {
     setLoading(true);
 
     try {
-      const response = await api.post("/auth/student/kiosk-login", {
-        email,
-        password,
-      });
+      const response = await api.post(
+        "/auth/student/kiosk-login",
+        { email, password },
+        // A wrong password is a 401: don't refresh the teacher's session for it.
+        { skipAuthRefresh: true },
+      );
 
       const { student, accessToken } = response.data.data;
 
+      kioskTokenRef.current = accessToken;
       setStudentSession({
         student,
         accessToken,
@@ -283,9 +305,24 @@ function KioskPortal() {
               Sign in to access your classroom election.
             </p>
           ) : (
-            <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-green-50 px-4 py-2 text-sm font-medium text-green-800">
-              <span className="h-2 w-2 rounded-full bg-green-600" />
-              Student session active
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-green-50 px-4 py-2 text-sm font-medium text-green-800">
+                <span className="h-2 w-2 rounded-full bg-green-600" />
+                Student session active
+              </div>
+
+              {/* Lets a student leave without voting, so the kiosk is free
+                  for the next student. Hidden once the vote is recorded. */}
+              {!voteSuccess && (
+                <button
+                  type="button"
+                  onClick={resetKiosk}
+                  disabled={voteLoading}
+                  className="rounded-lg border border-[#d9d3c5] px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-[#f7f3e8] disabled:opacity-60"
+                >
+                  End session
+                </button>
+              )}
             </div>
           )}
 

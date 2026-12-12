@@ -9,6 +9,7 @@ import {
   googleLoginService,
   loginStudentService,
   verifyTeacherPasswordService,
+  endKioskSessionService,
 } from "../services/authServices.js";
 
 const registerTeacher = async (req, res) => {
@@ -298,7 +299,24 @@ const verifyTeacherPassword = async (req, res) => {
   }
 };
 
+// Called by the kiosk when a student's session is cleared ("Done", the
+// timer, or walking away), so the token stops working straight away.
+const endKioskSession = async (req, res) => {
+  try {
+    await endKioskSessionService({
+      studentId: req.user.id,
+      kioskSessionId: req.user.kioskSessionId,
+    });
+    res
+      .status(200)
+      .json({ success: true, message: "Kiosk session ended", data: null });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message, data: null });
+  }
+};
+
 export {
+  endKioskSession,
   verifyTeacherPassword,
   registerTeacher,
   loginTeacher,

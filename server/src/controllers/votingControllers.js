@@ -8,6 +8,7 @@ import {
   castVoteService,
   castBallotService,
 } from "../services/votingServices.js";
+import { endKioskSessionService } from "../services/authServices.js";
 
 // MongoDB error code 11000 = "duplicate key": the unique index on
 // { voterId, electionId, categoryId } refused a second vote.
@@ -59,6 +60,12 @@ const castBallot = async (req, res) => {
       electionId,
       voterId: req.user.id,
       selections,
+    });
+
+    // Ballot done: end the kiosk session so its token can't be reused.
+    await endKioskSessionService({
+      studentId: req.user.id,
+      kioskSessionId: req.user.kioskSessionId,
     });
 
     return res.status(201).json({

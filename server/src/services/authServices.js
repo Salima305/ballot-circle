@@ -496,10 +496,22 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
   if (!isMatch) {
     throw new Error("Invalid email or password.");
   }
+  // A kiosk login starts a new kiosk session. Its id goes into the token
+  // (ksid) and onto the student; a newer kiosk login replaces the old one.
+  let kioskSessionId = null;
+  if (kiosk) {
+    kioskSessionId = crypto.randomBytes(16).toString("hex");
+    await Student.updateOne(
+      { _id: student._id },
+      { $set: { kioskSessionId } },
+    );
+  }
+
   const accessToken = jwt.sign(
     {
       sub: student._id.toString(),
       role: student.role,
+      ...(kioskSessionId && { ksid: kioskSessionId }),
     },
     process.env.ACCESS_TOKEN_SECRET,
     {
@@ -525,6 +537,16 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
   return { student: toSafeUser(student), accessToken, refreshToken };
 };
 
+// Ends a kiosk session: its token stops working at once. Matching on the
+// id means an old session can never end a newer one.
+const endKioskSessionService = async ({ studentId, kioskSessionId }) => {
+  if (!kioskSessionId) return;
+  await Student.updateOne(
+    { _id: studentId, kioskSessionId },
+    { $set: { kioskSessionId: null } },
+  );
+};
+
 // Used by the kiosk's "Exit kiosk" button: checks the signed-in teacher's
 // own password again before the kiosk tab goes back to the dashboard.
 const verifyTeacherPasswordService = async ({ teacherId, password }) => {
@@ -544,6 +566,7 @@ const verifyTeacherPasswordService = async ({ teacherId, password }) => {
 };
 
 export {
+  endKioskSessionService,
   verifyTeacherPasswordService,
   registerTeacherService,
   loginTeacherService,

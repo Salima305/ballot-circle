@@ -17,9 +17,12 @@ const protect = async (req, res, next) => {
     req.user = {
       id: decoded.sub,
       role: decoded.role,
+      kioskSessionId: decoded.ksid || null,
     };
     if (decoded.role === "Student") {
-      const student = await Student.findById(decoded.sub).select("status");
+      const student = await Student.findById(decoded.sub).select(
+        "status +kioskSessionId",
+      );
       if (!student) {
         return res.status(401).json({
           success: false,
@@ -31,6 +34,14 @@ const protect = async (req, res, next) => {
         return res.status(403).json({
           success: false,
           message: "Student account is not active",
+          data: null,
+        });
+      }
+      // A kiosk token only works while its session is still the current one.
+      if (decoded.ksid && decoded.ksid !== student.kioskSessionId) {
+        return res.status(401).json({
+          success: false,
+          message: "This kiosk session has ended. Please sign in again.",
           data: null,
         });
       }

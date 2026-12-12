@@ -52,6 +52,15 @@ const studentSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    // Id of the student's current kiosk session (null = none). A kiosk token
+    // only works while it matches, so clearing it ends that token at once.
+    // select: false keeps it out of normal queries and API responses.
+    kioskSessionId: {
+      type: String,
+      default: null,
+      select: false,
+    },
   },
   {
     timestamps: true,

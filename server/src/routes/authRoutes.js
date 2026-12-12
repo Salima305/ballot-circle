@@ -12,6 +12,7 @@ import {
   loginStudent,
   loginStudentKiosk,
   verifyTeacherPassword,
+  endKioskSession,
 } from "../controllers/authControllers.js";
 import { protect, allowedRoles } from "../middleware/authMiddleware.js";
 
@@ -28,6 +29,12 @@ router.post("/student/google", googleStudentLogin);
 router.post("/teacher/google", googleTeacherLogin);
 router.post("/student/login", loginStudent);
 router.post("/student/kiosk-login", loginStudentKiosk);
+router.post(
+  "/student/kiosk-logout",
+  protect,
+  allowedRoles("Student"),
+  endKioskSession,
+);
 router.post(
   "/teacher/verify-password",
   protect,
