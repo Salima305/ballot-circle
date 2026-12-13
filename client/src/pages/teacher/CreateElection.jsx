@@ -101,15 +101,17 @@ function CreateElection() {
         description: formData.description.trim(),
         className: formData.className.trim(),
         academicYear: formData.academicYear.trim(),
-        candidateApplicationStart: formData.candidateApplicationStart,
-        candidateApplicationEnd: formData.candidateApplicationEnd,
-        votingStart: formData.votingStart,
-        votingEnd: formData.votingEnd,
+        // The date inputs give local time with no time zone (e.g. "2026-12-13T09:30").
+        // Convert to a full UTC time here, in the teacher's browser, so the
+        // server (which runs in UTC) stores exactly the moment the teacher meant.
+        candidateApplicationStart: new Date(formData.candidateApplicationStart).toISOString(),
+        candidateApplicationEnd: new Date(formData.candidateApplicationEnd).toISOString(),
+        votingStart: new Date(formData.votingStart).toISOString(),
+        votingEnd: new Date(formData.votingEnd).toISOString(),
         requiredSupporterCount: requiredSupporters,
         minAttendancePercentage: minAttendance,
       });
       const createdElection = response.data.data;
-      console.log("Created election response:", createdElection);
       for (const category of formData.categories) {
         await api.post(`/elections/${createdElection.electionId}/categories`, {
           name: category.name,
