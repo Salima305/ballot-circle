@@ -4,6 +4,7 @@ import { refreshSession } from "../api/api";
 
 import { logout, setCredentials } from "../features/auth/authSlice";
 import { listenForLogout } from "../utils/authSync";
+import AppLoadingSkeleton from "./AppLoadingSkeleton";
 function AuthInitializer({ children }) {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
@@ -37,11 +38,7 @@ function AuthInitializer({ children }) {
   useEffect(() => listenForLogout(() => dispatch(logout())), [dispatch]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p>Loading...</p>
-      </div>
-    );
+    return <AppLoadingSkeleton />;
   }
 
   return children;
