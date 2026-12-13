@@ -1,0 +1,57 @@
+# CI/CD for BallotCircle.
+# On every push to main: first check that the code builds (CI),
+# then, only if that passed, deploy it to the EC2 server (CD).
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+# Never run two deployments at the same time.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Build check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Server - install and syntax-check every file
+        working-directory: server
+        run: |
+          npm ci
+          find src -name "*.js" -print0 | xargs -0 -n1 node --check
+
+      - name: Client - install and build
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+
+  deploy:
+    name: Deploy to EC2
+    needs: check # runs only if the build check passed
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH into the server and run the deploy script
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 20m
+          # Pull first, so the newest deploy.sh is the one that runs.
+          script: |
+            cd ~/ballot-circle
+            git pull --ff-only
+            bash deploy/deploy.sh
