@@ -75,9 +75,7 @@ const castBallotService = async ({ electionId, voterId, selections }) => {
       if (new Set(categoryIds).size !== categoryIds.length) {
         throw new Error("Only one candidate can be selected per category.");
       }
-      // Only categories that have at least one approved candidate are on the
-      // ballot. This matches the kiosk, which builds its list from approved
-      // candidates, so an empty category can never block voting.
+
       const categoryIdsWithCandidates = await Candidate.distinct("categoryId", {
         electionId,
         status: "approved",
@@ -248,12 +246,10 @@ const getElectionResultsService = async ({ electionId }) => {
   const [posts, voterIds, eligibleVoters] = await Promise.all([
     buildElectionResults(election),
     Vote.distinct("voterId", { electionId: election._id }),
-    // Use the count saved when voting closed. Older elections closed before
-    // this was saved fall back to today's count.
+
     election.eligibleVoterCount ?? countEligibleVoters(election),
   ]);
 
-  // Teacher view: every post with vote counts, plus turnout.
   return {
     posts,
     ballotsCast: voterIds.length,
@@ -262,7 +258,6 @@ const getElectionResultsService = async ({ electionId }) => {
   };
 };
 
-// Students allowed to vote in this election: active, with enough attendance.
 const countEligibleVoters = (election) =>
   Student.countDocuments({
     status: "active",
@@ -271,12 +266,6 @@ const countEligibleVoters = (election) =>
     },
   });
 
-// Closes an election in one place, whoever triggers it: the status job
-// (end time), the last eligible ballot (100% turnout) or the teacher.
-// The update only matches an election that is not closed yet, so if two
-// triggers happen at the same moment, only one of them closes it (and only
-// one email is sent). Returns the closed election, or null if it was
-// already closed.
 const closeElectionService = async (
   election,
   { closedBy = null, reason = "time" } = {},
@@ -289,15 +278,13 @@ const closeElectionService = async (
       $set: {
         status: "closed",
         closedAt: new Date(),
-        closedBy, // null = closed by the system, not a teacher
-        eligibleVoterCount, // frozen on voting day (turnout snapshot)
+        closedBy,
+        eligibleVoterCount,
       },
     },
     { new: true },
   );
 
-  // The system closed it (time or turnout): tell the teacher by email.
-  // A failed email must not undo the closing, so it is only logged.
   if (closed && !closedBy) {
     notifyTeacherVotingClosed(closed, reason).catch((error) =>
       console.error("[voting] close notification failed:", error.message),
@@ -307,7 +294,6 @@ const closeElectionService = async (
   return closed;
 };
 
-// After each ballot: if every eligible student has now voted, close voting.
 const closeElectionIfEveryoneVoted = async (electionId) => {
   const election = await Election.findById(electionId);
   if (!election || election.status !== "voting_open") return false;
@@ -340,12 +326,9 @@ const notifyTeacherVotingClosed = async (election, reason) => {
   });
 };
 
-// Results can be read once voting is over: either the teacher closed it,
-// or the scheduled voting end has passed.
 const areResultsAvailable = (election) =>
   election.status === "closed" || new Date() > election.votingEnd;
 
-// Counts the votes for every active post and works out the winner or a tie.
 const buildElectionResults = async (election) => {
   const electionId = election._id;
 
@@ -426,7 +409,6 @@ const buildElectionResults = async (election) => {
   return results;
 };
 
-// Teacher: make the results visible to students and post an announcement.
 const publishResultsService = async ({ electionId, teacherId }) => {
   const election = await Election.findById(electionId);
 
@@ -456,7 +438,6 @@ const publishResultsService = async ({ electionId, teacherId }) => {
     throw error;
   }
 
-  // Nothing to declare if nobody voted (e.g. voting was never opened).
   const ballotCount = await Vote.countDocuments({ electionId: election._id });
   if (ballotCount === 0) {
     const error = new Error(
@@ -480,7 +461,6 @@ const publishResultsService = async ({ electionId, teacherId }) => {
   return { resultsPublishedAt: election.resultsPublishedAt };
 };
 
-// Student: winners only (no vote counts), and only after the teacher publishes.
 const getPublishedResultsService = async ({ electionId }) => {
   const election = await Election.findById(electionId);
 

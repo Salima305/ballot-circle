@@ -2,15 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import api from "../../api/api";
 import PasswordInput from "../auth/PasswordInput";
 
-// Asks for the signed-in teacher's password before the kiosk tab is
-// unlocked. The server checks the password; this modal never compares it.
 function ExitKioskModal({ open, onCancel, onConfirmed }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const formRef = useRef(null);
 
-  // Clear the field and focus it each time the modal opens.
   useEffect(() => {
     if (!open) return;
     setPassword("");

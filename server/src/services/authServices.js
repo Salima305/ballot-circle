@@ -15,7 +15,6 @@ const validateName = (name) => {
 };
 const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
 
-// Only these fields are ever sent to the client. Never the passwordHash.
 const toSafeUser = (user) => ({
   id: user._id,
   name: user.name,
@@ -118,10 +117,6 @@ const refreshService = async ({ refreshToken }) => {
     throw new Error("The token has expired");
   }
 
-  // Grace period: two requests (or two tabs) may send the same token at the
-  // same moment. If this token was swapped for a new one only seconds ago,
-  // accept it once more instead of logging the user out. A token revoked by
-  // logout never gets this grace.
   const ROTATION_GRACE_MS = 10 * 1000;
   const justRotated =
     storedToken.rotatedAt &&
@@ -217,9 +212,6 @@ const forgotPasswordService = async ({ email }) => {
     }
   }
 
-  // Unknown email: stop quietly. The controller sends the same
-  // "If an account exists..." reply either way, so nobody can use this
-  // form to find out which emails are registered.
   if (!user) {
     return;
   }
@@ -496,15 +488,11 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
   if (!isMatch) {
     throw new Error("Invalid email or password.");
   }
-  // A kiosk login starts a new kiosk session. Its id goes into the token
-  // (ksid) and onto the student; a newer kiosk login replaces the old one.
+
   let kioskSessionId = null;
   if (kiosk) {
     kioskSessionId = crypto.randomBytes(16).toString("hex");
-    await Student.updateOne(
-      { _id: student._id },
-      { $set: { kioskSessionId } },
-    );
+    await Student.updateOne({ _id: student._id }, { $set: { kioskSessionId } });
   }
 
   const accessToken = jwt.sign(
@@ -537,8 +525,6 @@ const loginStudentService = async ({ email, password, kiosk = false }) => {
   return { student: toSafeUser(student), accessToken, refreshToken };
 };
 
-// Ends a kiosk session: its token stops working at once. Matching on the
-// id means an old session can never end a newer one.
 const endKioskSessionService = async ({ studentId, kioskSessionId }) => {
   if (!kioskSessionId) return;
   await Student.updateOne(
@@ -547,8 +533,6 @@ const endKioskSessionService = async ({ studentId, kioskSessionId }) => {
   );
 };
 
-// Used by the kiosk's "Exit kiosk" button: checks the signed-in teacher's
-// own password again before the kiosk tab goes back to the dashboard.
 const verifyTeacherPasswordService = async ({ teacherId, password }) => {
   if (!password) {
     throw new Error("Password is required");

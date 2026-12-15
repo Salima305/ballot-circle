@@ -221,7 +221,6 @@ const updateStudentService = async (
     throw error;
   }
 
-  // Attendance decides who may stand and vote, so the teacher can correct it.
   const attendance = Number(attendancePercentage);
   if (
     attendancePercentage === undefined ||
@@ -410,9 +409,7 @@ const reactivateStudentService = async (studentId) => {
   await student.save();
   return student;
 };
-// Delete a student who never activated their account (status "invited").
-// An activated student may have applied, supported or voted, and deleting
-// them would break those records, so for them "Suspend" is used instead.
+
 const deleteStudentService = async (studentId) => {
   const student = await Student.findById(studentId);
 

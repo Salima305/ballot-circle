@@ -128,7 +128,6 @@ const getElectionsService = async ({
     filter.status = status;
   }
 
-  // Students never see drafts: nothing has been announced about them yet.
   if (hideDrafts) {
     filter.status =
       filter.status && filter.status !== "draft"
@@ -147,8 +146,7 @@ const getElectionsService = async ({
       { description: { $regex: safeSearch, $options: "i" } },
     ];
   }
-  // Without a page number, return the full list (dashboards and dropdowns
-  // need every election). With one, return a single page and its details.
+
   if (page === undefined) {
     return Election.find(filter).sort({ createdAt: -1 });
   }

@@ -14,13 +14,10 @@ function KioskPortal() {
     Boolean(document.fullscreenElement),
   );
 
-  // Opening the kiosk locks this tab (see utils/kioskLock.js).
   useEffect(() => {
     lockKiosk();
   }, []);
 
-  // Is any election open for voting right now? null = still checking.
-  // Asked with the teacher's session (the kiosk is signed in as the teacher).
   const [votingOpen, setVotingOpen] = useState(null);
 
   const checkVotingStatus = async () => {
@@ -36,21 +33,16 @@ function KioskPortal() {
       );
       setVotingOpen(openNow);
     } catch {
-      // If the check itself fails, keep the sign-in form available:
-      // the server still refuses any ballot outside the voting time.
       setVotingOpen((current) => (current === null ? true : current));
     }
   };
 
-  // Check now and every 30 seconds, so the kiosk locks itself when the
-  // end time is reached or every eligible student has voted.
   useEffect(() => {
     checkVotingStatus();
     const timer = setInterval(checkVotingStatus, 30 * 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Keep the "Full screen" button in step when Esc leaves full screen.
   useEffect(() => {
     const handleChange = () =>
       setIsFullscreen(Boolean(document.fullscreenElement));
@@ -64,7 +56,6 @@ function KioskPortal() {
     });
   };
 
-  // Called after the teacher's password is confirmed by the server.
   const handleExitConfirmed = () => {
     unlockKiosk();
     setShowExit(false);
@@ -72,13 +63,8 @@ function KioskPortal() {
       document.exitFullscreen?.().catch(() => {});
     }
 
-    // Opened from the sidebar (window.open): close this tab, so the teacher
-    // is back in the original dashboard tab instead of having two.
     window.close();
 
-    // The browser only lets a page close a tab that a script opened. If the
-    // kiosk was opened by typing /kiosk, the tab is still here a moment
-    // later, so show the dashboard in it instead.
     setTimeout(() => {
       if (!window.closed) {
         navigate("/teacher/dashboard", { replace: true });
@@ -103,9 +89,6 @@ function KioskPortal() {
   const [showVoteReview, setShowVoteReview] = useState(false);
   const [alreadyVoted, setAlreadyVoted] = useState(false);
 
-  // Clears the student's session so the next student can sign in.
-  // Holds the pending auto-reset timer, so "Done" (or a new session) can
-  // cancel it. Otherwise an old timer could end the NEXT student's session.
   const resetTimerRef = useRef(null);
 
   const scheduleReset = (delayMs) => {
@@ -113,12 +96,8 @@ function KioskPortal() {
     resetTimerRef.current = setTimeout(resetKiosk, delayMs);
   };
 
-  // The current student's kiosk token, kept in a ref so a reset scheduled
-  // earlier (by a timer) still knows which token to end.
   const kioskTokenRef = useRef(null);
 
-  // Tell the server to end the kiosk session. After a ballot the server has
-  // already ended it, so a 401 here is expected and ignored.
   const endKioskSession = () => {
     const token = kioskTokenRef.current;
     kioskTokenRef.current = null;
@@ -135,7 +114,7 @@ function KioskPortal() {
     clearTimeout(resetTimerRef.current);
     resetTimerRef.current = null;
     endKioskSession();
-    // That ballot may have been the last one (100% turnout): check again.
+
     checkVotingStatus();
     setStudentSession(null);
     setElections([]);
@@ -194,8 +173,6 @@ function KioskPortal() {
     }
   };
 
-  // Before showing candidates, ask the server whether this student has
-  // already voted in the election, so they learn it straight away.
   const handleSelectElection = async (election) => {
     setSelectedElection(election);
     setAlreadyVoted(false);
@@ -264,7 +241,6 @@ function KioskPortal() {
       setVoteSuccess("Your vote has been recorded.");
       setShowVoteReview(false);
 
-      // Like a VVPAT slip: shown for 7 seconds, or until the student taps Done.
       scheduleReset(7000);
     } catch (err) {
       setVoteError(
@@ -289,7 +265,7 @@ function KioskPortal() {
       const response = await api.post(
         "/auth/student/kiosk-login",
         { email, password },
-        // A wrong password is a 401: don't refresh the teacher's session for it.
+
         { skipAuthRefresh: true },
       );
 
@@ -344,8 +320,6 @@ function KioskPortal() {
                 Student session active
               </div>
 
-              {/* Lets a student leave without voting, so the kiosk is free
-                  for the next student. Hidden once the vote is recorded. */}
               {!voteSuccess && (
                 <button
                   type="button"
@@ -365,8 +339,6 @@ function KioskPortal() {
             </p>
           )}
 
-          {/* Locked: no election is open for voting right now (the end time
-              passed, every eligible student voted, or it hasn't started). */}
           {!studentSession && votingOpen === false && (
             <div className="mt-6 rounded-2xl border border-[#e5dccb] bg-[#f7f3e8] p-6 text-center">
               <FiLock className="mx-auto h-8 w-8 text-[#06284d]" />
